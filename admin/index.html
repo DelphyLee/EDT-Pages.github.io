@@ -1695,12 +1695,12 @@
 			color: #1f2937
 		}
 
-		/* SOCKS5 模态框样式 */
+		/* SOCKS5 / 探索弹窗样式 */
 		#getMoreProxyIPModal .modal,
 		#exploreSocks5Modal .modal,
 		#exploreHTTPModal .modal,
 		#exploreHTTPSModal .modal {
-			max-width: 900px;
+			max-width: 980px;
 			width: 95%;
 			padding: 0;
 			overflow: hidden;
@@ -1709,8 +1709,8 @@
 		}
 
 		.modal-map-side {
-			flex: 1.2;
-			min-height: 500px;
+			flex: 1;
+			min-height: 520px;
 			height: auto;
 			background: #f0f0f0;
 			position: relative;
@@ -1718,13 +1718,14 @@
 		}
 
 		.modal-content-side {
-			flex: 1;
-			padding: 30px;
+			flex: 1.25;
+			min-width: 0;
+			padding: 26px 28px;
 			display: flex;
 			flex-direction: column;
 			background: var(--bg-primary, #fff);
 			color: var(--text-primary, #1f2937);
-			min-height: 500px;
+			min-height: 520px;
 			max-height: 90vh;
 			overflow-y: auto;
 			transition: all 0.3s ease;
@@ -6460,6 +6461,10 @@
 			max-width: 600px;
 			margin: 0 auto;
 			max-height: 90vh
+		}
+
+		.api-optimize-modal.chain-proxy-modal {
+			max-width: 680px;
 		}
 
 		.api-optimize-modal-title {
@@ -14868,6 +14873,462 @@
 		html.dark-mode .proxyip-enable-label {
 			color: #e5e7eb !important;
 		}
+
+		/* ===== 统一节点选择器（搜索 + 筛选 + 排序 + ip.net.coffee 纯净度） ===== */
+		.pnp-host {
+			width: 100%;
+			min-width: 0;
+		}
+		.pnp-box {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			width: 100%;
+			min-width: 0;
+		}
+		.pnp-toolbar {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			padding: 8px 10px;
+			border: 1px solid #e5e7eb;
+			border-radius: 10px;
+			background: #f8fafc;
+		}
+		html.dark-mode .pnp-toolbar {
+			border-color: #374151;
+			background: #1f2937;
+		}
+		.pnp-toolbar-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 6px;
+			min-width: 0;
+		}
+		.pnp-toolbar .pnp-search {
+			flex: 1 1 170px;
+			min-width: 0;
+			height: 32px !important;
+			padding: 4px 10px !important;
+			border: 1px solid #d1d5db !important;
+			border-radius: 8px !important;
+			background: #ffffff !important;
+			color: #111827 !important;
+			font-size: 12.5px !important;
+			line-height: 1.2 !important;
+			box-sizing: border-box;
+		}
+		.pnp-toolbar .pnp-select {
+			flex: 1 1 100px;
+			min-width: 0;
+			height: 32px !important;
+			padding: 4px 24px 4px 8px !important;
+			border: 1px solid #d1d5db !important;
+			border-radius: 8px !important;
+			background-color: #ffffff !important;
+			color: #111827 !important;
+			font-size: 12px !important;
+			line-height: 1.2 !important;
+			cursor: pointer;
+		}
+		.pnp-toolbar .pnp-sort {
+			flex: 0 1 132px;
+			min-width: 112px;
+		}
+		html.dark-mode .pnp-toolbar .pnp-search,
+		html.dark-mode .pnp-toolbar .pnp-select {
+			border-color: #4b5563 !important;
+			background-color: #111827 !important;
+			color: #f3f4f6 !important;
+		}
+		.pnp-toolbar-meta {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 6px;
+			font-size: 11.5px;
+			color: #6b7280;
+		}
+		html.dark-mode .pnp-toolbar-meta {
+			color: #9ca3af;
+		}
+		.pnp-stats {
+			min-width: 0;
+			line-height: 1.4;
+		}
+		.pnp-actions {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 6px;
+			margin-left: auto;
+		}
+		.pnp-auto-toggle {
+			display: inline-flex !important;
+			align-items: center;
+			gap: 4px;
+			margin: 0 !important;
+			font-size: 11.5px !important;
+			font-weight: 500 !important;
+			color: #4b5563 !important;
+			cursor: pointer;
+			white-space: nowrap;
+			user-select: none;
+		}
+		.pnp-auto-toggle input[type="checkbox"] {
+			width: auto !important;
+			height: auto !important;
+			margin: 0 !important;
+			padding: 0 !important;
+			cursor: pointer;
+		}
+		html.dark-mode .pnp-auto-toggle {
+			color: #d1d5db !important;
+		}
+		.pnp-mini-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 3px;
+			height: 26px;
+			padding: 0 9px;
+			border: 1px solid #d1d5db;
+			border-radius: 6px;
+			background: #ffffff;
+			color: #374151;
+			font-size: 11.5px;
+			font-weight: 600;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+		}
+		.pnp-mini-btn:hover:not(:disabled) {
+			border-color: #3b82f6;
+			color: #2563eb;
+			background: #eff6ff;
+		}
+		.pnp-mini-btn:disabled {
+			opacity: 0.45;
+			cursor: not-allowed;
+		}
+		html.dark-mode .pnp-mini-btn {
+			border-color: #4b5563;
+			background: #111827;
+			color: #e5e7eb;
+		}
+		html.dark-mode .pnp-mini-btn:hover:not(:disabled) {
+			border-color: #60a5fa;
+			color: #93c5fd;
+			background: rgba(59, 130, 246, 0.16);
+		}
+		.pnp-list {
+			width: 100%;
+			min-height: 220px;
+			max-height: 280px;
+			overflow-y: auto;
+			overflow-x: hidden;
+			resize: vertical;
+			border: 2px solid #e5e7eb;
+			border-radius: 12px;
+			background: #ffffff;
+			scrollbar-width: thin;
+			box-sizing: border-box;
+		}
+		html.dark-mode .pnp-list {
+			border-color: #374151;
+			background: #111827;
+		}
+		.pnp-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 9px 11px;
+			border-bottom: 1px solid #f3f4f6;
+			font-family: 'Fira Code', Consolas, monospace;
+			font-size: 12.5px;
+			text-align: left;
+			transition: background 0.12s ease;
+		}
+		.pnp-row:last-child {
+			border-bottom: none;
+		}
+		.pnp-row:nth-child(even) {
+			background: rgba(31, 41, 55, 0.035);
+		}
+		html.dark-mode .pnp-row {
+			border-bottom-color: #1f2937;
+			color: #f3f4f6;
+		}
+		html.dark-mode .pnp-row:nth-child(even) {
+			background: rgba(255, 255, 255, 0.025);
+		}
+		.pnp-row.is-success {
+			cursor: pointer;
+		}
+		.pnp-row.is-success:hover {
+			background: #eff6ff;
+		}
+		.pnp-row.is-selected {
+			outline: 2px solid #2563eb;
+			outline-offset: -2px;
+			background: #dbeafe;
+		}
+		.pnp-row.is-disabled {
+			opacity: 0.62;
+			cursor: not-allowed;
+		}
+		html.dark-mode .pnp-row.is-success:hover {
+			background: #1e293b;
+		}
+		html.dark-mode .pnp-row.is-selected,
+		html.dark-mode .pnp-row.is-selected:hover {
+			background: #1e3a5f;
+			outline-color: #60a5fa;
+		}
+		.pnp-row-main {
+			flex: 1 1 auto;
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+		}
+		.pnp-row-top {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			min-width: 0;
+			flex-wrap: wrap;
+		}
+		.pnp-status {
+			flex: 0 0 auto;
+			font-weight: 600;
+			white-space: nowrap;
+		}
+		.pnp-ip {
+			flex: 0 1 auto;
+			min-width: 0;
+			font-weight: 700;
+			color: #111827;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		html.dark-mode .pnp-ip {
+			color: #f9fafb;
+		}
+		.pnp-sub {
+			font-family: inherit;
+			font-size: 11.5px;
+			color: #4b5563;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		html.dark-mode .pnp-sub {
+			color: #9ca3af;
+		}
+		.pnp-row-right {
+			flex: 0 0 auto;
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+		.pnp-purity-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			padding: 3px 8px;
+			border-radius: 999px;
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+			font-size: 11px;
+			font-weight: 700;
+			line-height: 1.25;
+			white-space: nowrap;
+			text-decoration: none;
+			border: 1px solid transparent;
+			cursor: pointer;
+			transition: transform 0.12s ease, filter 0.12s ease;
+		}
+		.pnp-purity-badge:hover {
+			filter: brightness(0.96);
+			transform: translateY(-1px);
+		}
+		.pnp-purity-badge.tier-ultra {
+			background: #dcfce7;
+			color: #166534;
+			border-color: #86efac;
+		}
+		.pnp-purity-badge.tier-clean {
+			background: #ecfdf5;
+			color: #047857;
+			border-color: #6ee7b7;
+		}
+		.pnp-purity-badge.tier-good {
+			background: #eff6ff;
+			color: #1d4ed8;
+			border-color: #93c5fd;
+		}
+		.pnp-purity-badge.tier-neutral {
+			background: #fffbeb;
+			color: #b45309;
+			border-color: #fcd34d;
+		}
+		.pnp-purity-badge.tier-risk {
+			background: #fef2f2;
+			color: #b91c1c;
+			border-color: #fca5a5;
+		}
+		.pnp-purity-badge.is-loading,
+		.pnp-purity-badge.is-idle {
+			background: #f3f4f6;
+			color: #4b5563;
+			border-color: #d1d5db;
+		}
+		.pnp-purity-badge.is-error {
+			background: #fff7ed;
+			color: #c2410c;
+			border-color: #fdba74;
+		}
+		.pnp-purity-badge.is-na {
+			background: #f3f4f6;
+			color: #9ca3af;
+			border-color: #e5e7eb;
+			cursor: default;
+		}
+		html.dark-mode .pnp-purity-badge.tier-ultra {
+			background: rgba(22, 163, 74, 0.22);
+			color: #86efac;
+			border-color: rgba(134, 239, 172, 0.38);
+		}
+		html.dark-mode .pnp-purity-badge.tier-clean {
+			background: rgba(16, 185, 129, 0.2);
+			color: #6ee7b7;
+			border-color: rgba(110, 231, 183, 0.35);
+		}
+		html.dark-mode .pnp-purity-badge.tier-good {
+			background: rgba(59, 130, 246, 0.2);
+			color: #93c5fd;
+			border-color: rgba(147, 197, 253, 0.35);
+		}
+		html.dark-mode .pnp-purity-badge.tier-neutral {
+			background: rgba(245, 158, 11, 0.2);
+			color: #fcd34d;
+			border-color: rgba(252, 211, 77, 0.35);
+		}
+		html.dark-mode .pnp-purity-badge.tier-risk {
+			background: rgba(239, 68, 68, 0.22);
+			color: #fca5a5;
+			border-color: rgba(252, 165, 165, 0.38);
+		}
+		html.dark-mode .pnp-purity-badge.is-loading,
+		html.dark-mode .pnp-purity-badge.is-idle,
+		html.dark-mode .pnp-purity-badge.is-na {
+			background: #1f2937;
+			color: #9ca3af;
+			border-color: #374151;
+		}
+		html.dark-mode .pnp-purity-badge.is-error {
+			background: rgba(234, 88, 12, 0.22);
+			color: #fdba74;
+			border-color: rgba(253, 186, 116, 0.35);
+		}
+		.pnp-empty {
+			padding: 28px 14px;
+			text-align: center;
+			color: #9ca3af;
+			font-size: 13px;
+		}
+		.chain-lib-picker-field {
+			display: flex !important;
+			flex-direction: column !important;
+			align-items: stretch !important;
+			gap: 6px !important;
+		}
+		.chain-lib-picker-field > label {
+			margin-bottom: 0;
+		}
+		#proxyIPListPickerModal .modal {
+			max-width: 680px;
+			width: 94%;
+		}
+		.proxyip-pool-picker-list {
+			max-height: 330px;
+			min-height: 200px;
+			overflow-y: auto;
+			border: 1px solid #e5e7eb;
+			border-radius: 10px;
+			background: #ffffff;
+			margin-top: 8px;
+		}
+		html.dark-mode .proxyip-pool-picker-list {
+			border-color: #374151;
+			background: #111827;
+		}
+		.proxyip-pool-picker-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 9px 10px;
+			border-bottom: 1px solid #f3f4f6;
+			cursor: pointer;
+			transition: background 0.12s ease;
+		}
+		.proxyip-pool-picker-row:hover {
+			background: #f8fafc;
+		}
+		html.dark-mode .proxyip-pool-picker-row {
+			border-bottom-color: #1f2937;
+			color: #f3f4f6;
+		}
+		html.dark-mode .proxyip-pool-picker-row:hover {
+			background: #1e293b;
+		}
+		.proxyip-pool-picker-row input[type="checkbox"] {
+			width: auto !important;
+			margin: 0 !important;
+			cursor: pointer;
+			flex-shrink: 0;
+		}
+		.proxyip-pool-picker-ip {
+			flex: 1 1 auto;
+			min-width: 0;
+			font-family: 'Fira Code', Consolas, monospace;
+			font-size: 12.5px;
+			word-break: break-all;
+			text-align: left;
+		}
+		.proxyip-pool-active-pill {
+			background: #059669;
+			color: #ffffff;
+			font-size: 10.5px;
+			padding: 2px 6px;
+			border-radius: 4px;
+			white-space: nowrap;
+			flex-shrink: 0;
+		}
+		.proxyip-pool-idx {
+			color: #9ca3af;
+			font-size: 11px;
+			white-space: nowrap;
+			flex-shrink: 0;
+		}
+		@media (max-width: 640px) {
+			.pnp-toolbar .pnp-select {
+				flex: 1 1 calc(50% - 4px);
+			}
+			.pnp-list {
+				min-height: 180px;
+				max-height: 230px;
+			}
+			.pnp-row {
+				padding: 8px 9px;
+			}
+			.pnp-purity-badge {
+				padding: 2px 6px;
+				font-size: 10.5px;
+			}
+		}
 		.proxyip-enable-checkbox,
 		.form-group .proxyip-enable-checkbox,
 		.module .form-group .proxyip-enable-checkbox {
@@ -19985,6 +20446,7 @@
 									<div class="proxyip-pool-actions">
 										<button type="button" class="btn btn-secondary" onclick="selectAllProxyIPPool()">全选</button>
 										<button type="button" class="btn btn-secondary" onclick="invertProxyIPPoolSelection()">反选</button>
+										<button type="button" class="btn btn-secondary" onclick="openProxyIPListPicker()" title="按纯净度与条件过滤池中 IP（未勾选仍保留在池中）">📋 过滤/测纯净度</button>
 										<span id="proxyIPPoolCount" class="proxyip-pool-count"></span>
 									</div>
 								</div>
@@ -25862,11 +26324,12 @@
 					</select>
 				</div>
 
-				<div class="api-form-row-item chain-lib-field">
+				<div class="api-form-row-item chain-lib-field chain-lib-picker-field">
 					<label for="chainLibProxySelect">选择代理:</label>
-					<select id="chainLibProxySelect" title="可用代理按延迟排序，灰色为不可用" onchange="onChainLibProxySelectChange()">
+					<select id="chainLibProxySelect" class="proxyip-raw-hidden" title="可用代理按延迟排序，灰色为不可用" onchange="onChainLibProxySelectChange()">
 						<option value="">请先选择地区</option>
 					</select>
+					<div id="chainLibProxyPicker" class="pnp-host"></div>
 				</div>
 
 				<div class="chain-lib-meta" id="chainLibMeta"></div>
@@ -27092,7 +27555,7 @@
 					<div class="form-group" id="proxyIPProxySelectGroup">
 						<label>🌐 选择目标代理 (最多8个，点选可用项)</label>
 						<select id="proxyIPProxySelect" class="proxyip-raw-hidden" onchange="updateProxyMap('proxyip')"></select>
-						<div class="proxyip-scan-list" id="proxyIPProxyList"></div>
+						<div id="proxyIPProxyPicker" class="pnp-host"></div>
 					</div>
 
 					<div id="selectedProxyIPsContainer" class="selected-proxies-tags"
@@ -27142,13 +27605,11 @@
 
 					<div class="form-group" id="socks5ProxySelectGroup">
 						<label for="socks5ProxySelect">🌐 选择目标代理</label>
-						<div class="input-wrapper">
-							<select id="socks5ProxySelect"
-								onchange="updateSocks5ConfirmButton(); updateProxyMap('socks5');"
-								style="padding-left: 16px; font-family: 'Fira Code', monospace; font-size: 12px;">
-								<option value=""></option>
-							</select>
-						</div>
+						<select id="socks5ProxySelect" class="proxyip-raw-hidden"
+							onchange="updateSocks5ConfirmButton(); updateProxyMap('socks5');">
+							<option value=""></option>
+						</select>
+						<div id="socks5ProxyPicker" class="pnp-host"></div>
 					</div>
 				</div>
 
@@ -27191,12 +27652,11 @@
 
 					<div class="form-group" id="httpProxySelectGroup">
 						<label for="httpProxySelect">🌐 选择目标代理</label>
-						<div class="input-wrapper">
-							<select id="httpProxySelect" onchange="updateHTTPConfirmButton(); updateProxyMap('http');"
-								style="padding-left: 16px; font-family: 'Fira Code', monospace; font-size: 12px;">
-								<option value=""></option>
-							</select>
-						</div>
+						<select id="httpProxySelect" class="proxyip-raw-hidden"
+							onchange="updateHTTPConfirmButton(); updateProxyMap('http');">
+							<option value=""></option>
+						</select>
+						<div id="httpProxyPicker" class="pnp-host"></div>
 					</div>
 				</div>
 
@@ -27240,13 +27700,11 @@
 
 					<div class="form-group" id="httpsProxySelectGroup">
 						<label for="httpsProxySelect">🌐 选择目标代理</label>
-						<div class="input-wrapper">
-							<select id="httpsProxySelect"
-								onchange="updateHTTPSConfirmButton(); updateProxyMap('https');"
-								style="padding-left: 16px; font-family: 'Fira Code', monospace; font-size: 12px;">
-								<option value=""></option>
-							</select>
-						</div>
+						<select id="httpsProxySelect" class="proxyip-raw-hidden"
+							onchange="updateHTTPSConfirmButton(); updateProxyMap('https');">
+							<option value=""></option>
+						</select>
+						<div id="httpsProxyPicker" class="pnp-host"></div>
 					</div>
 				</div>
 
@@ -27390,19 +27848,45 @@
 				<strong>当前生效的自定义 PROXYIP:</strong>
 				<div id="proxyIPListActiveDisplay" style="margin-top: 6px; font-family: 'Fira Code', monospace; word-break: break-all; color: #059669;">未设置(将使用默认内置兜底)</div>
 			</div>
-			<div style="background: #f9fafb; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; color: #4b5563;">
-				池中共 <span id="proxyIPListTotal" style="font-weight: 600; color: #2563eb;">0</span> 个 IP,已选 <span id="proxyIPListSelected" style="font-weight: 600; color: #059669;">0</span> 个
+			<div style="background: #f9fafb; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; color: #4b5563;">
+				池中共 <span id="proxyIPListTotal" style="font-weight: 600; color: #2563eb;">0</span> 个 IP，已选 <span id="proxyIPListSelected" style="font-weight: 600; color: #059669;">0</span> 个，当前匹配 <span id="proxyIPListVisible" style="font-weight: 600; color: #7c3aed;">0</span> 个
 			</div>
-			<div id="proxyIPListContainer" style="max-height: 400px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px;">
+			<div id="proxyIPPoolPickerToolbar" class="pnp-toolbar">
+				<div class="pnp-toolbar-row">
+					<input type="search" id="proxyIPPoolPickerSearch" class="pnp-search" placeholder="搜索 IP / 域名 / 运营商..." oninput="onProxyIPPoolPickerFilterChange()">
+					<select id="proxyIPPoolPickerFilter" class="pnp-select" onchange="onProxyIPPoolPickerFilterChange()" title="按状态或纯净度筛选">
+						<option value="all">全部条目</option>
+						<option value="checked">仅已勾选</option>
+						<option value="active">仅已激活</option>
+						<option value="purity80">纯净 ≥80</option>
+						<option value="purity50">良好+ ≥50</option>
+						<option value="residential">家宽 IP</option>
+						<option value="datacenter">机房 IP</option>
+					</select>
+					<select id="proxyIPPoolPickerSort" class="pnp-select pnp-sort" onchange="onProxyIPPoolPickerFilterChange()" title="排序方式">
+						<option value="default">默认顺序</option>
+						<option value="active">已激活优先</option>
+						<option value="purity">纯净度最高</option>
+					</select>
+				</div>
+				<div class="pnp-toolbar-meta">
+					<span class="pnp-stats" id="proxyIPPoolPickerStats">支持搜索与 ip.net.coffee 纯净度筛选</span>
+					<div class="pnp-actions">
+						<button type="button" class="pnp-mini-btn" id="proxyIPPoolPurityBtn" onclick="checkProxyIPPoolPurity()">🔍 测纯净度</button>
+						<button type="button" class="pnp-mini-btn" onclick="resetProxyIPPoolPickerFilters()">重置</button>
+					</div>
+				</div>
+			</div>
+			<div id="proxyIPListContainer" class="proxyip-pool-picker-list">
 				<!-- 动态生成 checkbox 列表 -->
 			</div>
 			<div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; padding: 0 4px;">
 				<label style="cursor: pointer; font-size: 13px;">
 					<input type="checkbox" id="proxyIPListSelectAll" onchange="toggleProxyIPListSelectAll()">
-					全选/全不选
+					全选/全不选(当前可见)
 				</label>
-				<button type="button" onclick="invertProxyIPListSelection()" style="background: none; border: 1px solid #d1d5db; border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer; color: #4b5563;" title="反选">
-					🔄 反选
+				<button type="button" onclick="invertProxyIPListSelection()" style="background: none; border: 1px solid #d1d5db; border-radius: 6px; padding: 4px 12px; font-size: 12px; cursor: pointer; color: #4b5563;" title="反选当前可见条目">
+					🔄 反选(可见)
 				</button>
 			</div>
 			<div class="btn-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;">
@@ -27860,6 +28344,920 @@
 			return div.innerHTML;
 		}
 
+		// ========== ip.net.coffee 纯净度服务 & 统一节点选择器 ==========
+		window.IPPurityService = (() => {
+			const AUTO_STORAGE_KEY = 'edt_purity_auto_query';
+			const MAX_CONCURRENT = 3;
+			const REQUEST_TIMEOUT_MS = 6000;
+			const byIp = new Map();
+			const byCidr24 = new Map();
+			const inflight = new Map();
+			const scopeControllers = new Map();
+			const scopeQueues = new Map();
+			let rateLimited = false;
+			let rateLimitToastShown = false;
+
+			function readAutoPref() {
+				try {
+					const raw = localStorage.getItem(AUTO_STORAGE_KEY);
+					return raw === null ? true : raw === '1';
+				} catch (_) {
+					return true;
+				}
+			}
+			let autoEnabled = readAutoPref();
+
+			function isAutoEnabled() {
+				return autoEnabled;
+			}
+
+			function setAutoEnabled(enabled) {
+				autoEnabled = !!enabled;
+				try {
+					localStorage.setItem(AUTO_STORAGE_KEY, autoEnabled ? '1' : '0');
+				} catch (_) { }
+			}
+
+			function isRateLimited() {
+				return rateLimited;
+			}
+
+			function isIPv4(ip) {
+				if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip)) return false;
+				return ip.split('.').every(part => {
+					const n = Number(part);
+					return Number.isInteger(n) && n >= 0 && n <= 255;
+				});
+			}
+
+			function isIPv6(ip) {
+				if (!ip || !ip.includes(':')) return false;
+				if (ip.includes(' ') || ip.includes('/')) return false;
+				return /^[0-9a-fA-F:]+$/.test(ip) && ip.split(':').length >= 3;
+			}
+
+			function normalizeIpCandidate(raw) {
+				let s = String(raw || '').trim();
+				if (!s) return '';
+				// 去除协议前缀与认证段
+				s = s.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, '');
+				const atIdx = s.lastIndexOf('@');
+				if (atIdx !== -1) s = s.slice(atIdx + 1);
+				s = s.split('/')[0].split('?')[0].split('#')[0].trim();
+				if (s.startsWith('[')) {
+					const closeIdx = s.indexOf(']');
+					if (closeIdx !== -1) s = s.slice(1, closeIdx);
+				} else if ((s.match(/:/g) || []).length === 1) {
+					s = s.split(':')[0];
+				}
+				if (isIPv4(s) || isIPv6(s)) return s.toLowerCase();
+				return '';
+			}
+
+			function extractTargetIp(proxy, status) {
+				if (status && status.ip) {
+					const ip = normalizeIpCandidate(status.ip);
+					if (ip) return ip;
+				}
+				if (proxy && typeof proxy === 'object') {
+					for (const cand of [proxy.clientIp, proxy.ip, proxy.proxy]) {
+						const ip = normalizeIpCandidate(cand);
+						if (ip) return ip;
+					}
+				} else if (typeof proxy === 'string') {
+					return normalizeIpCandidate(proxy);
+				}
+				return '';
+			}
+
+			function toCidr24(ip) {
+				if (!isIPv4(ip)) return '';
+				const parts = ip.split('.');
+				return `${parts[0]}.${parts[1]}.${parts[2]}.0/24`;
+			}
+
+			function getTier(score) {
+				const n = Number(score);
+				if (!Number.isFinite(n)) return { text: '未知', cls: 'is-na' };
+				if (n >= 95) return { text: '极度纯净', cls: 'tier-ultra' };
+				if (n >= 80) return { text: '纯净', cls: 'tier-clean' };
+				if (n >= 50) return { text: '良好', cls: 'tier-good' };
+				if (n >= 25) return { text: '中性', cls: 'tier-neutral' };
+				return { text: '可疑', cls: 'tier-risk' };
+			}
+
+			function classifyProperty(data) {
+				const t = String(data?.company_type || '').toLowerCase();
+				if (data?.isResidential === true && t === 'business') {
+					return { label: '商业宽带', category: 'business' };
+				}
+				if (data?.isResidential === true) {
+					return { label: '家宽', category: 'residential' };
+				}
+				if (data?.is_datacenter === true && t === 'business') {
+					return { label: '商专', category: 'business' };
+				}
+				if (data?.is_datacenter === true) {
+					return { label: '机房', category: 'datacenter' };
+				}
+				if (t === 'education') {
+					return { label: '教育', category: 'other' };
+				}
+				if (t === 'isp') {
+					return { label: 'ISP', category: 'other' };
+				}
+				return { label: t ? t.toUpperCase() : '', category: 'other' };
+			}
+
+			function getCached(ip) {
+				const norm = normalizeIpCandidate(ip);
+				if (!norm) return null;
+				if (byIp.has(norm)) return byIp.get(norm);
+				const cidr = toCidr24(norm);
+				if (cidr && byCidr24.has(cidr)) return byCidr24.get(cidr);
+				return null;
+			}
+
+			async function fetchIpRisk(ip, options = {}) {
+				const norm = normalizeIpCandidate(ip);
+				if (!norm) return { status: 'na', ip: '' };
+				const force = !!options.force;
+				if (!force) {
+					const cached = getCached(norm);
+					if (cached && (cached.status === 'ok' || cached.status === 'loading')) return cached;
+					if (rateLimited) return cached || { status: 'rate_limited', ip: norm };
+				} else {
+					rateLimited = false;
+					rateLimitToastShown = false;
+				}
+
+				const cidr = toCidr24(norm);
+				const inflightKey = cidr || norm;
+				if (inflight.has(inflightKey)) {
+					return inflight.get(inflightKey);
+				}
+
+				const loadingRec = { status: 'loading', ip: norm, score: null };
+				byIp.set(norm, loadingRec);
+				if (cidr && !byCidr24.has(cidr)) byCidr24.set(cidr, loadingRec);
+
+				const promise = (async () => {
+					const ctrl = new AbortController();
+					const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+					const extSignal = options.signal;
+					const onExtAbort = () => ctrl.abort();
+					if (extSignal) {
+						if (extSignal.aborted) ctrl.abort();
+						else extSignal.addEventListener('abort', onExtAbort, { once: true });
+					}
+					try {
+						const resp = await fetch(`https://ip.net.coffee/api/iprisk/${encodeURIComponent(norm)}`, {
+							signal: ctrl.signal
+						});
+						clearTimeout(timer);
+						if (resp.status === 429) {
+							rateLimited = true;
+							const rec429 = { status: 'rate_limited', ip: norm, score: null };
+							byIp.set(norm, rec429);
+							if (cidr && byCidr24.get(cidr)?.status === 'loading') byCidr24.delete(cidr);
+							if (!rateLimitToastShown && typeof showToast === 'function') {
+								rateLimitToastShown = true;
+								showToast('ip.net.coffee 查询频率受限，已暂停自动检测，可稍后点击单行重试', 'warning');
+							}
+							return rec429;
+						}
+						if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+						const d = await resp.json();
+						const score = Number.isFinite(Number(d.trust_score)) ? Number(d.trust_score) : null;
+						const prop = classifyProperty(d);
+						const rec = {
+							status: 'ok',
+							ip: norm,
+							cidr: d.cidr || cidr || '',
+							score,
+							tier: getTier(score),
+							propLabel: prop.label,
+							propCategory: prop.category,
+							abuserScore: d.abuser_score || '',
+							org: d.asOrganization || d.company_name || '',
+							flags: {
+								vpn: !!d.is_vpn,
+								proxy: !!d.is_proxy,
+								tor: !!d.is_tor,
+								abuser: !!d.is_abuser,
+								crawler: !!d.is_crawler,
+								mobile: !!d.is_mobile
+							},
+							fetchedAt: Date.now()
+						};
+						byIp.set(norm, rec);
+						if (cidr) byCidr24.set(cidr, rec);
+						return rec;
+					} catch (err) {
+						clearTimeout(timer);
+						if (ctrl.signal.aborted && extSignal?.aborted) {
+							if (byIp.get(norm)?.status === 'loading') byIp.delete(norm);
+							if (cidr && byCidr24.get(cidr)?.status === 'loading') byCidr24.delete(cidr);
+							return null;
+						}
+						const errRec = { status: 'error', ip: norm, score: null };
+						byIp.set(norm, errRec);
+						if (cidr && byCidr24.get(cidr)?.status === 'loading') byCidr24.delete(cidr);
+						return errRec;
+					} finally {
+						if (extSignal) extSignal.removeEventListener('abort', onExtAbort);
+						inflight.delete(inflightKey);
+					}
+				})();
+
+				inflight.set(inflightKey, promise);
+				return promise;
+			}
+
+			function abortScope(scopeKey) {
+				if (!scopeKey) return;
+				const ctrl = scopeControllers.get(scopeKey);
+				if (ctrl) {
+					ctrl.abort();
+					scopeControllers.delete(scopeKey);
+				}
+				const q = scopeQueues.get(scopeKey);
+				if (q) {
+					q.items = [];
+					q.running = false;
+				}
+			}
+
+			function enqueueBatch(scopeKey, rawIps, onUpdate, options = {}) {
+				if (!scopeKey || !Array.isArray(rawIps) || !rawIps.length) return;
+				const force = !!options.force;
+				if (force) {
+					rateLimited = false;
+					rateLimitToastShown = false;
+				} else if (rateLimited) {
+					return;
+				}
+
+				const seenKeys = new Set();
+				const pendingIps = [];
+				for (const raw of rawIps) {
+					const norm = normalizeIpCandidate(raw);
+					if (!norm) continue;
+					const dedupeKey = toCidr24(norm) || norm;
+					if (seenKeys.has(dedupeKey)) continue;
+					seenKeys.add(dedupeKey);
+					const cached = getCached(norm);
+					if (cached && (cached.status === 'ok' || cached.status === 'loading')) continue;
+					if (!force && cached && (cached.status === 'error' || cached.status === 'rate_limited')) continue;
+					pendingIps.push(norm);
+				}
+				if (!pendingIps.length) return;
+
+				let ctrl = scopeControllers.get(scopeKey);
+				if (!ctrl || ctrl.signal.aborted) {
+					ctrl = new AbortController();
+					scopeControllers.set(scopeKey, ctrl);
+				}
+				if (options.signal) {
+					if (options.signal.aborted) {
+						ctrl.abort();
+						return;
+					}
+					options.signal.addEventListener('abort', () => abortScope(scopeKey), { once: true });
+				}
+
+				let state = scopeQueues.get(scopeKey);
+				if (!state) {
+					state = { items: [], active: 0, running: false, onUpdate };
+					scopeQueues.set(scopeKey, state);
+				}
+				state.onUpdate = onUpdate;
+				const queuedSet = new Set(state.items.map(ip => toCidr24(ip) || ip));
+				for (const ip of pendingIps) {
+					const k = toCidr24(ip) || ip;
+					if (!queuedSet.has(k)) {
+						queuedSet.add(k);
+						state.items.push(ip);
+					}
+				}
+
+				const pump = () => {
+					if (ctrl.signal.aborted || rateLimited) {
+						state.running = false;
+						if (rateLimited) state.items = [];
+						return;
+					}
+					while (state.active < MAX_CONCURRENT && state.items.length > 0) {
+						const nextIp = state.items.shift();
+						const cached = getCached(nextIp);
+						if (!force && cached && cached.status === 'ok') continue;
+						state.active++;
+						state.running = true;
+						fetchIpRisk(nextIp, { force, signal: ctrl.signal }).finally(() => {
+							state.active--;
+							if (!ctrl.signal.aborted && typeof state.onUpdate === 'function') {
+								state.onUpdate();
+							}
+							if (state.items.length > 0 && !rateLimited && !ctrl.signal.aborted) {
+								pump();
+							} else if (state.active === 0) {
+								state.running = false;
+							}
+						});
+					}
+				};
+				pump();
+			}
+
+			function buildTooltip(rec, ip) {
+				if (!rec || rec.status !== 'ok') return '';
+				const lines = [`ip.net.coffee 可信分: ${rec.score ?? '-'} (${rec.tier?.text || '-'})`];
+				if (rec.propLabel) lines.push(`IP 属性: ${rec.propLabel}`);
+				if (rec.abuserScore) lines.push(`滥用率: ${rec.abuserScore}`);
+				const flags = [];
+				if (rec.flags?.vpn) flags.push('VPN');
+				if (rec.flags?.proxy) flags.push('Proxy');
+				if (rec.flags?.tor) flags.push('Tor');
+				if (rec.flags?.abuser) flags.push('Abuser');
+				if (rec.flags?.crawler) flags.push('Crawler');
+				if (rec.flags?.mobile) flags.push('Mobile');
+				lines.push(`风险标记: ${flags.length ? flags.join(', ') : '无异常标记'}`);
+				if (rec.cidr) lines.push(`缓存网段: ${rec.cidr}`);
+				lines.push(`点击查看 ${ip} 完整报告`);
+				return lines.join('\n');
+			}
+
+			function renderBadgeHtml(ip, options = {}) {
+				const norm = normalizeIpCandidate(ip);
+				if (!norm) {
+					return '<span class="pnp-purity-badge is-na" title="无纯 IP 落地信息，暂不支持纯净度检测">-</span>';
+				}
+				const rec = getCached(norm);
+				if (rec && rec.status === 'ok') {
+					const scoreText = rec.score !== null ? `${rec.score}` : '-';
+					const propText = rec.propLabel ? ` · ${rec.propLabel}` : '';
+					const label = `${scoreText} ${rec.tier.text}${propText}`;
+					const title = buildTooltip(rec, norm);
+					return `<a class="pnp-purity-badge ${rec.tier.cls}" href="https://ip.net.coffee/ip/${encodeURIComponent(norm)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(title)}">${escapeHtml(label)}</a>`;
+				}
+				if (rec && rec.status === 'loading') {
+					return '<span class="pnp-purity-badge is-loading" title="正在向 ip.net.coffee 查询纯净度">⏳ 纯净度</span>';
+				}
+				if (rec && (rec.status === 'error' || rec.status === 'rate_limited')) {
+					const tip = rec.status === 'rate_limited' ? '请求频率受限，点击重试查询' : '纯净度查询失败，点击重试';
+					return `<button type="button" class="pnp-purity-badge is-error" data-purity-retry="${escapeHtml(norm)}" title="${tip}">⚠️ 重试</button>`;
+				}
+				if (options.canQuery !== false) {
+					return `<button type="button" class="pnp-purity-badge is-idle" data-purity-retry="${escapeHtml(norm)}" title="点击通过 ip.net.coffee 查询纯净度">🔍 纯净度</button>`;
+				}
+				return '<span class="pnp-purity-badge is-na" title="测活可用后自动检测纯净度">待测活</span>';
+			}
+
+			return {
+				isAutoEnabled,
+				setAutoEnabled,
+				isRateLimited,
+				normalizeIpCandidate,
+				extractTargetIp,
+				getCached,
+				fetchIpRisk,
+				enqueueBatch,
+				abortScope,
+				renderBadgeHtml
+			};
+		})();
+
+		window.ProxyNodePicker = (() => {
+			const states = {};
+			const mounted = new Set();
+
+			function getState(type) {
+				if (!states[type]) {
+					states[type] = {
+						search: '',
+						availability: 'all',
+						purity: 'all',
+						ipType: 'all',
+						stack: 'all',
+						sort: 'latency'
+					};
+				}
+				return states[type];
+			}
+
+			function isDefaultState(st) {
+				return !st.search && st.availability === 'all' && st.purity === 'all'
+					&& st.ipType === 'all' && st.stack === 'all' && st.sort === 'latency';
+			}
+
+			function ensureMounted(type) {
+				const config = proxyConfigs[type];
+				const host = config && config.proxyPickerId ? document.getElementById(config.proxyPickerId) : null;
+				if (!host) return null;
+
+				if (!host.dataset.pnpMounted) {
+					const isProxyIP = type === 'proxyip';
+					host.innerHTML = `
+						<div class="pnp-box" data-pnp-type="${escapeHtml(type)}">
+							<div class="pnp-toolbar">
+								<div class="pnp-toolbar-row">
+									<input type="search" class="pnp-search" placeholder="搜索 IP / 城市 / ASN / 运营商...">
+									<select class="pnp-select pnp-sort" title="排序方式">
+										<option value="latency">延迟最低</option>
+										<option value="purity">纯净度最高</option>
+										<option value="recommended">综合推荐</option>
+										<option value="org">运营商 / 城市</option>
+									</select>
+								</div>
+								<div class="pnp-toolbar-row">
+									<select class="pnp-select pnp-filter-avail" title="可用状态筛选">
+										<option value="all">状态: 全部</option>
+										<option value="available">仅看可用</option>
+									</select>
+									<select class="pnp-select pnp-filter-purity" title="纯净度筛选">
+										<option value="all">纯净度: 全部</option>
+										<option value="95">极度纯净 ≥95</option>
+										<option value="80">纯净 ≥80</option>
+										<option value="50">良好+ ≥50</option>
+									</select>
+									<select class="pnp-select pnp-filter-iptype" title="IP 类型筛选">
+										<option value="all">类型: 全部</option>
+										<option value="residential">家宽 IP</option>
+										<option value="business">商业宽带/专线</option>
+										<option value="datacenter">机房 IP</option>
+									</select>
+									${isProxyIP ? `
+									<select class="pnp-select pnp-filter-stack" title="协议栈筛选">
+										<option value="all">协议栈: 全部</option>
+										<option value="dual">双栈可用</option>
+										<option value="v4">支持 IPv4</option>
+										<option value="v6">支持 IPv6</option>
+									</select>` : ''}
+								</div>
+								<div class="pnp-toolbar-meta">
+									<span class="pnp-stats"></span>
+									<div class="pnp-actions">
+										<label class="pnp-auto-toggle" title="测活成功节点自动低并发查询 ip.net.coffee 纯净度">
+											<input type="checkbox" class="pnp-auto-checkbox">
+											<span>自动纯净度</span>
+										</label>
+										<button type="button" class="pnp-mini-btn pnp-check-purity-btn" title="立即检测当前可见可用节点的纯净度">🔍 查纯净度</button>
+										<button type="button" class="pnp-mini-btn pnp-reset-btn" title="重置搜索、筛选和排序">重置</button>
+									</div>
+								</div>
+							</div>
+							<div class="pnp-list"></div>
+						</div>
+					`;
+					host.dataset.pnpMounted = '1';
+					mounted.add(host);
+
+					const searchEl = host.querySelector('.pnp-search');
+					const sortEl = host.querySelector('.pnp-sort');
+					const availEl = host.querySelector('.pnp-filter-avail');
+					const purityEl = host.querySelector('.pnp-filter-purity');
+					const ipTypeEl = host.querySelector('.pnp-filter-iptype');
+					const stackEl = host.querySelector('.pnp-filter-stack');
+					const autoEl = host.querySelector('.pnp-auto-checkbox');
+					const checkBtn = host.querySelector('.pnp-check-purity-btn');
+					const resetBtn = host.querySelector('.pnp-reset-btn');
+					const listEl = host.querySelector('.pnp-list');
+
+					const activeType = () => host.dataset.pnpActiveType || type;
+
+					searchEl.addEventListener('input', () => {
+						getState(activeType()).search = searchEl.value.trim();
+						_doUpdateProxyDisplay(activeType());
+					});
+					sortEl.addEventListener('change', () => {
+						getState(activeType()).sort = sortEl.value;
+						_doUpdateProxyDisplay(activeType());
+					});
+					availEl.addEventListener('change', () => {
+						getState(activeType()).availability = availEl.value;
+						_doUpdateProxyDisplay(activeType());
+					});
+					purityEl.addEventListener('change', () => {
+						getState(activeType()).purity = purityEl.value;
+						_doUpdateProxyDisplay(activeType());
+					});
+					ipTypeEl.addEventListener('change', () => {
+						getState(activeType()).ipType = ipTypeEl.value;
+						_doUpdateProxyDisplay(activeType());
+					});
+					if (stackEl) {
+						stackEl.addEventListener('change', () => {
+							getState(activeType()).stack = stackEl.value;
+							_doUpdateProxyDisplay(activeType());
+						});
+					}
+					autoEl.addEventListener('change', () => {
+						IPPurityService.setAutoEnabled(autoEl.checked);
+						syncAllAutoCheckboxes();
+						if (autoEl.checked) {
+							_doUpdateProxyDisplay(activeType());
+						}
+					});
+					checkBtn.addEventListener('click', () => {
+						triggerVisiblePurityCheck(activeType());
+					});
+					resetBtn.addEventListener('click', () => {
+						resetFilters(activeType());
+					});
+
+					listEl.addEventListener('click', (e) => {
+						if (e.target.closest('a.pnp-purity-badge')) {
+							e.stopPropagation();
+							return;
+						}
+						const retryBtn = e.target.closest('button[data-purity-retry]');
+						if (retryBtn) {
+							e.stopPropagation();
+							const targetIp = retryBtn.dataset.purityRetry;
+							const t = activeType();
+							if (targetIp) {
+								IPPurityService.fetchIpRisk(targetIp, {
+									force: true
+								}).then(() => _doUpdateProxyDisplay(t));
+								_doUpdateProxyDisplay(t);
+							}
+							return;
+						}
+						const row = e.target.closest('.pnp-row');
+						if (!row || row.classList.contains('is-disabled')) return;
+						const proxyUrl = row.dataset.proxy;
+						if (!proxyUrl) return;
+						selectRow(activeType(), proxyUrl, row);
+					});
+				}
+
+				host.dataset.pnpActiveType = type;
+				syncToolbarValues(host, type);
+				return host;
+			}
+
+			function syncAllAutoCheckboxes() {
+				const enabled = IPPurityService.isAutoEnabled();
+				document.querySelectorAll('.pnp-auto-checkbox').forEach(cb => {
+					cb.checked = enabled;
+				});
+			}
+
+			function syncToolbarValues(host, type) {
+				const st = getState(type);
+				const searchEl = host.querySelector('.pnp-search');
+				const sortEl = host.querySelector('.pnp-sort');
+				const availEl = host.querySelector('.pnp-filter-avail');
+				const purityEl = host.querySelector('.pnp-filter-purity');
+				const ipTypeEl = host.querySelector('.pnp-filter-iptype');
+				const stackEl = host.querySelector('.pnp-filter-stack');
+				const autoEl = host.querySelector('.pnp-auto-checkbox');
+				const resetBtn = host.querySelector('.pnp-reset-btn');
+				if (searchEl && document.activeElement !== searchEl && searchEl.value !== st.search) {
+					searchEl.value = st.search;
+				}
+				if (sortEl) sortEl.value = st.sort;
+				if (availEl) availEl.value = st.availability;
+				if (purityEl) purityEl.value = st.purity;
+				if (ipTypeEl) ipTypeEl.value = st.ipType;
+				if (stackEl) stackEl.value = st.stack;
+				if (autoEl) autoEl.checked = IPPurityService.isAutoEnabled();
+				if (resetBtn) resetBtn.disabled = isDefaultState(st);
+			}
+
+			function resetFilters(type) {
+				states[type] = {
+					search: '',
+					availability: 'all',
+					purity: 'all',
+					ipType: 'all',
+					stack: 'all',
+					sort: 'latency'
+				};
+				const config = proxyConfigs[type];
+				const host = config?.proxyPickerId ? document.getElementById(config.proxyPickerId) : null;
+				if (host) {
+					const searchEl = host.querySelector('.pnp-search');
+					if (searchEl) searchEl.value = '';
+					syncToolbarValues(host, type);
+				}
+				_doUpdateProxyDisplay(type);
+			}
+
+			function setPlaceholder(type, message) {
+				const host = ensureMounted(type);
+				if (!host) return;
+				const listEl = host.querySelector('.pnp-list');
+				const statsEl = host.querySelector('.pnp-stats');
+				if (listEl) listEl.innerHTML = `<div class="pnp-empty">${escapeHtml(message || '请先选择地区')}</div>`;
+				if (statsEl) statsEl.textContent = '';
+			}
+
+			function matchesSearch(proxy, status, query) {
+				if (!query) return true;
+				const q = query.toLowerCase();
+				const fields = [
+					proxy.ip,
+					proxy.clientIp,
+					proxy.proxy,
+					status?.ip,
+					status?.loc,
+					proxy.city,
+					proxy.country,
+					proxy.country_cn,
+					proxy.asn ? `as${proxy.asn}` : '',
+					proxy.asn,
+					proxyIPCompanyText(proxy)
+				];
+				return fields.some(v => v !== undefined && v !== null && String(v).toLowerCase().includes(q));
+			}
+
+			function filterAndSortProxies(type, proxies, verificationStatus) {
+				const st = getState(type);
+				const filtered = proxies.filter(proxy => {
+					const status = verificationStatus[proxy.proxy] || { status: 'pending' };
+					if (st.availability === 'available' && status.status !== 'success') return false;
+					if (st.stack !== 'all' && type === 'proxyip') {
+						if (status.status !== 'success') return false;
+						const v4 = status.supports_ipv4 === true;
+						const v6 = status.supports_ipv6 === true;
+						if (st.stack === 'dual' && !(v4 && v6)) return false;
+						if (st.stack === 'v4' && !v4) return false;
+						if (st.stack === 'v6' && !v6) return false;
+					}
+					if (!matchesSearch(proxy, status, st.search)) return false;
+
+					const targetIp = IPPurityService.extractTargetIp(proxy, status);
+					const rec = targetIp ? IPPurityService.getCached(targetIp) : null;
+					const hasOkPurity = !!(rec && rec.status === 'ok');
+
+					if (st.purity !== 'all') {
+						const minScore = Number(st.purity);
+						if (!hasOkPurity || rec.score === null || rec.score < minScore) return false;
+					}
+					if (st.ipType !== 'all') {
+						if (!hasOkPurity || rec.propCategory !== st.ipType) return false;
+					}
+					return true;
+				});
+
+				const calcRecommendedWeight = (proxy, status) => {
+					const latency = Number(status.responseTime) || 0;
+					const targetIp = IPPurityService.extractTargetIp(proxy, status);
+					const rec = targetIp ? IPPurityService.getCached(targetIp) : null;
+					const hasScore = rec && rec.status === 'ok' && rec.score !== null;
+					const baseScore = hasScore ? rec.score : 40;
+					const latencyPenalty = Math.min(35, latency / 60);
+					return baseScore - latencyPenalty + (hasScore ? 5 : 0);
+				};
+
+				return filtered.sort((a, b) => {
+					const sA = verificationStatus[a.proxy] || { status: 'pending' };
+					const sB = verificationStatus[b.proxy] || { status: 'pending' };
+					const okA = sA.status === 'success';
+					const okB = sB.status === 'success';
+					if (okA && !okB) return -1;
+					if (!okA && okB) return 1;
+
+					if (okA && okB) {
+						if (st.sort === 'purity') {
+							const ipA = IPPurityService.extractTargetIp(a, sA);
+							const ipB = IPPurityService.extractTargetIp(b, sB);
+							const rA = ipA ? IPPurityService.getCached(ipA) : null;
+							const rB = ipB ? IPPurityService.getCached(ipB) : null;
+							const scA = (rA && rA.status === 'ok' && rA.score !== null) ? rA.score : -1;
+							const scB = (rB && rB.status === 'ok' && rB.score !== null) ? rB.score : -1;
+							if (scA !== scB) return scB - scA;
+						} else if (st.sort === 'recommended') {
+							const wA = calcRecommendedWeight(a, sA);
+							const wB = calcRecommendedWeight(b, sB);
+							if (Math.abs(wB - wA) > 0.001) return wB - wA;
+						} else if (st.sort === 'org') {
+							const keyA = `${proxyIPCompanyText(a)} ${a.city || ''}`.trim();
+							const keyB = `${proxyIPCompanyText(b)} ${b.city || ''}`.trim();
+							const cmp = keyA.localeCompare(keyB, 'zh-Hans-CN');
+							if (cmp !== 0) return cmp;
+						}
+						return (sA.responseTime || 0) - (sB.responseTime || 0);
+					}
+					return 0;
+				});
+			}
+
+			function triggerVisiblePurityCheck(type) {
+				const config = proxyConfigs[type];
+				if (!config) return;
+				const regionSelect = document.getElementById(config.regionSelectId);
+				const selectedCountry = regionSelect ? regionSelect.value : '';
+				if (!selectedCountry) {
+					if (typeof showToast === 'function') showToast('请先选择地区', 'warning');
+					return;
+				}
+				const proxies = window[config.countryMap]?.[selectedCountry] || [];
+				const statusMap = window[config.verificationStatus] || {};
+				const visible = filterAndSortProxies(type, proxies, statusMap);
+				const ips = visible
+					.filter(p => statusMap[p.proxy]?.status === 'success')
+					.map(p => IPPurityService.extractTargetIp(p, statusMap[p.proxy]))
+					.filter(Boolean);
+				if (!ips.length) {
+					if (typeof showToast === 'function') showToast('暂无可查询纯净度的可用节点', 'info');
+					return;
+				}
+				IPPurityService.enqueueBatch(
+					`picker_${type}`,
+					ips,
+					() => _doUpdateProxyDisplay(type),
+					{ force: true }
+				);
+			}
+
+			function buildRowMeta(type, proxy, status) {
+				const config = proxyConfigs[type];
+				const isSstp = config?.chainLibFormat === 'sstp-txt';
+				const targetIp = IPPurityService.extractTargetIp(proxy, status);
+				const company = proxyIPCompanyText(proxy);
+				const city = proxy.city || '';
+				const asn = proxy.asn ? `AS${proxy.asn}` : '';
+
+				let emoji = '⏳';
+				let statusText = '验证中';
+				if (status.status === 'success') {
+					if (type === 'proxyip') {
+						const v4 = status.supports_ipv4 === true;
+						const v6 = status.supports_ipv6 === true;
+						emoji = (v4 && v6) ? '✅✅' : (v4 && !v6) ? '✅🔴' : (!v4 && v6) ? '🔴✅' : '🔴🔴';
+					} else {
+						emoji = '✅';
+					}
+					statusText = `${status.responseTime}ms`;
+				} else if (status.status === 'timeout') {
+					emoji = '🔴';
+					statusText = '已超时';
+				} else if (status.status === 'failed') {
+					emoji = '🔴';
+					statusText = '不可用';
+				}
+
+				let primaryIp = proxy.ip || targetIp || '';
+				let subText = [city, asn, company].filter(Boolean).join(' · ') || '未知归属';
+				if (isSstp) {
+					const hostPort = extractChainSstpHostPort(proxy.proxy);
+					primaryIp = hostPort || proxy.proxy;
+					const region = proxy.country === CHAIN_SSTP_UNKNOWN_REGION ? '未知地区' : (proxy.country || status.loc || '');
+					const exitIp = status.ip ? `落地 ${status.ip}` : '';
+					subText = [region, exitIp, city, asn, company].filter(Boolean).join(' · ') || 'SSTP 节点';
+				} else if (!primaryIp) {
+					primaryIp = String(proxy.proxy || '').replace(/^[a-zA-Z]+:\/\//, '').split('@').pop() || '-';
+				}
+
+				return { emoji, statusText, primaryIp, subText, targetIp };
+			}
+
+			function render(type, ctx) {
+				const host = ensureMounted(type);
+				if (!host) return;
+				const { proxies, verificationStatus, selectEl, sortedProxies } = ctx;
+				const listEl = host.querySelector('.pnp-list');
+				const statsEl = host.querySelector('.pnp-stats');
+				if (!listEl) return;
+
+				const prevScroll = listEl.scrollTop;
+				const successList = proxies.filter(p => verificationStatus[p.proxy]?.status === 'success');
+				const allVerified = proxies.length > 0 && proxies.every(p => {
+					const s = verificationStatus[p.proxy];
+					return s && s.status !== 'pending';
+				});
+
+				// 统计已获取纯净度的可用节点数
+				let purityDoneCount = 0;
+				const autoBatchIps = [];
+				for (const p of successList) {
+					const st = verificationStatus[p.proxy];
+					const ip = IPPurityService.extractTargetIp(p, st);
+					if (!ip) continue;
+					const rec = IPPurityService.getCached(ip);
+					if (rec && rec.status === 'ok') {
+						purityDoneCount++;
+					} else if (IPPurityService.isAutoEnabled() && !IPPurityService.isRateLimited()) {
+						autoBatchIps.push(ip);
+					}
+				}
+
+				if (autoBatchIps.length) {
+					IPPurityService.enqueueBatch(
+						`picker_${type}`,
+						autoBatchIps,
+						() => _doUpdateProxyDisplay(type)
+					);
+				}
+
+				if (statsEl) {
+					statsEl.textContent = `共 ${proxies.length} · 可用 ${successList.length} · 显示 ${sortedProxies.length} · 纯净度 ${purityDoneCount}/${successList.length}`;
+				}
+
+				if (!proxies.length) {
+					listEl.innerHTML = '<div class="pnp-empty">当前地区无节点数据</div>';
+					return;
+				}
+				if (!sortedProxies.length) {
+					const emptyMsg = allVerified && successList.length === 0 && getState(type).availability === 'available'
+						? '当前地区无可用代理，请切换其他地区'
+						: '没有符合当前搜索/筛选条件的节点，点击「重置」查看全部';
+					listEl.innerHTML = `<div class="pnp-empty">${emptyMsg}</div>`;
+					return;
+				}
+
+				const selectedValue = selectEl ? selectEl.value : '';
+				listEl.innerHTML = sortedProxies.map(proxy => {
+					const status = verificationStatus[proxy.proxy] || { status: 'pending' };
+					const disabled = status.status !== 'success';
+					const isSelected = type === 'proxyip'
+						? (typeof selectedProxyIPs !== 'undefined' && selectedProxyIPs.includes(proxy.proxy))
+						: (!disabled && selectedValue && selectedValue === proxy.proxy);
+					const meta = buildRowMeta(type, proxy, status);
+					const badgeHtml = IPPurityService.renderBadgeHtml(meta.targetIp, { canQuery: !disabled });
+					return `<div class="pnp-row ${disabled ? 'is-disabled' : 'is-success'} ${isSelected ? 'is-selected' : ''}" data-proxy="${escapeHtml(proxy.proxy)}">
+						<div class="pnp-row-main">
+							<div class="pnp-row-top">
+								<span class="pnp-status">${meta.emoji} ${escapeHtml(meta.statusText)}</span>
+								<span class="pnp-ip" title="${escapeHtml(meta.primaryIp)}">${escapeHtml(meta.primaryIp)}</span>
+							</div>
+							<div class="pnp-sub" title="${escapeHtml(meta.subText)}">${escapeHtml(meta.subText)}</div>
+						</div>
+						<div class="pnp-row-right">${badgeHtml}</div>
+					</div>`;
+				}).join('');
+
+				listEl.scrollTop = prevScroll;
+			}
+
+			function selectRow(type, proxyUrl, rowEl) {
+				const config = proxyConfigs[type];
+				if (!config) return;
+				const status = window[config.verificationStatus]?.[proxyUrl];
+				if (!status || status.status !== 'success') return;
+
+				if (type === 'proxyip') {
+					onScanProxyIPRowClick(proxyUrl, rowEl);
+					// 多选模式下刷新已选高亮（保留此前已选中的行高亮）
+					const listEl = rowEl.closest('.pnp-list');
+					if (listEl && typeof selectedProxyIPs !== 'undefined') {
+						listEl.querySelectorAll('.pnp-row').forEach(node => {
+							node.classList.toggle('is-selected', selectedProxyIPs.includes(node.dataset.proxy));
+						});
+					}
+					return;
+				}
+
+				const select = document.getElementById(config.proxySelectId);
+				if (select) {
+					if (![...select.options].some(opt => opt.value === proxyUrl)) {
+						const opt = document.createElement('option');
+						opt.value = proxyUrl;
+						select.appendChild(opt);
+					}
+					select.value = proxyUrl;
+				}
+
+				const listEl = rowEl.closest('.pnp-list');
+				if (listEl) {
+					listEl.querySelectorAll('.pnp-row.is-selected').forEach(node => node.classList.remove('is-selected'));
+					rowEl.classList.add('is-selected');
+				}
+
+				if (config.chainLib) {
+					onChainLibProxySelectChange();
+				} else {
+					updateProxyConfirmButton(type);
+					updateProxyMap(type);
+				}
+			}
+
+			return {
+				getState,
+				ensureMounted,
+				setPlaceholder,
+				filterAndSortProxies,
+				render,
+				selectRow,
+				resetFilters,
+				syncAllAutoCheckboxes
+			};
+		})();
+
+		// ========== PROXYIP 池列表选择器（搜索 / 筛选 / 排序 / 纯净度） ==========
+		let proxyIPListPickerState = {
+			items: [],
+			activeSet: new Set(),
+			checkedSet: new Set(),
+			search: '',
+			filter: 'all',
+			sort: 'default',
+			visibleItems: [],
+			bound: false
+		};
+
 		// 读取当前激活的自定义 PROXYIP 池
 		function getActiveCustomProxyIPs() {
 			if (typeof currentConfig === 'undefined' || !currentConfig) return [];
@@ -27868,29 +29266,67 @@
 			return String(active).split(/[,\n]/).map(s => s.trim()).filter(Boolean);
 		}
 
+		function ensureProxyIPPoolPickerListeners() {
+			if (proxyIPListPickerState.bound) return;
+			const container = document.getElementById('proxyIPListContainer');
+			if (!container) return;
+			container.addEventListener('click', (e) => {
+				if (e.target.closest('a.pnp-purity-badge')) {
+					e.stopPropagation();
+					return;
+				}
+				const retryBtn = e.target.closest('button[data-purity-retry]');
+				if (retryBtn) {
+					e.preventDefault();
+					e.stopPropagation();
+					const ip = retryBtn.dataset.purityRetry;
+					if (ip) {
+						IPPurityService.fetchIpRisk(ip, { force: true }).then(() => renderProxyIPPoolPicker());
+						renderProxyIPPoolPicker();
+					}
+				}
+			});
+			container.addEventListener('change', (e) => {
+				const cb = e.target.closest('.proxyip-list-checkbox');
+				if (!cb) return;
+				if (cb.checked) proxyIPListPickerState.checkedSet.add(cb.value);
+				else proxyIPListPickerState.checkedSet.delete(cb.value);
+				updateProxyIPListCount();
+			});
+			proxyIPListPickerState.bound = true;
+		}
+
 		function openProxyIPListPicker() {
 			const input = document.getElementById('proxyIP');
 			if (!input) return;
 
 			const inputValue = (input.value || '').trim();
-
 			if (!inputValue) {
 				if (typeof showToast === 'function') showToast('PROXYIP 输入框为空,请先填入 IP', 'warning');
 				return;
 			}
 
-			// 解析池中的所有 IP
-			const items = inputValue.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
-
+			const items = [...new Set(inputValue.split(/[,\n]/).map(s => s.trim()).filter(Boolean))];
 			if (items.length === 0) {
 				if (typeof showToast === 'function') showToast('未识别到任何 IP/域名', 'warning');
 				return;
 			}
 
-			// 读取已激活的自定义 PROXYIP(已保存的勾选状态)
 			const activeSet = new Set(getActiveCustomProxyIPs());
+			proxyIPListPickerState.items = items;
+			proxyIPListPickerState.activeSet = activeSet;
+			proxyIPListPickerState.checkedSet = new Set(items.filter(ip => activeSet.has(ip)));
+			proxyIPListPickerState.search = '';
+			proxyIPListPickerState.filter = 'all';
+			proxyIPListPickerState.sort = 'default';
 
-			// 显示当前激活状态
+			const searchEl = document.getElementById('proxyIPPoolPickerSearch');
+			const filterEl = document.getElementById('proxyIPPoolPickerFilter');
+			const sortEl = document.getElementById('proxyIPPoolPickerSort');
+			if (searchEl) searchEl.value = '';
+			if (filterEl) filterEl.value = 'all';
+			if (sortEl) sortEl.value = 'default';
+
 			const activeDisplay = document.getElementById('proxyIPListActiveDisplay');
 			if (activeDisplay) {
 				activeDisplay.textContent = activeSet.size > 0
@@ -27898,61 +29334,161 @@
 					: '未设置(将使用默认内置兜底)';
 			}
 
-			// 生成 checkbox 列表(默认不勾选,激活的自动勾选)
-			const container = document.getElementById('proxyIPListContainer');
-			container.innerHTML = items.map((item, idx) => {
-				const isActive = activeSet.has(item);
-				return '<label style="display: flex; align-items: center; padding: 10px 8px; border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background 0.15s;" onmouseover="this.style.background=\'#f9fafb\'" onmouseout="this.style.background=\'transparent\'">'
-					+ '<input type="checkbox" class="proxyip-list-checkbox" value="' + escapeHtml(item) + '" data-idx="' + idx + '"' + (isActive ? ' checked' : '') + ' onchange="updateProxyIPListCount()" style="cursor: pointer;">'
-					+ '<span style="margin-left: 10px; font-family: \'Fira Code\', \'Consolas\', monospace; font-size: 13px; flex: 1; word-break: break-all;">'
-					+ escapeHtml(item)
-					+ '</span>'
-					+ (isActive ? '<span style="background: #059669; color: white; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 8px; white-space: nowrap;">✓ 已激活</span>' : '')
-					+ '<span style="color: #9ca3af; font-size: 11px; margin-left: 8px;">#' + (idx + 1) + '</span>'
-					+ '</label>';
-			}).join('');
-
 			document.getElementById('proxyIPListTotal').textContent = items.length;
-			updateProxyIPListCount();
+			ensureProxyIPPoolPickerListeners();
+			renderProxyIPPoolPicker();
 
 			const modal = document.getElementById('proxyIPListPickerModal');
 			if (modal) modal.style.display = 'flex';
 		}
 
+		function onProxyIPPoolPickerFilterChange() {
+			proxyIPListPickerState.search = (document.getElementById('proxyIPPoolPickerSearch')?.value || '').trim();
+			proxyIPListPickerState.filter = document.getElementById('proxyIPPoolPickerFilter')?.value || 'all';
+			proxyIPListPickerState.sort = document.getElementById('proxyIPPoolPickerSort')?.value || 'default';
+			renderProxyIPPoolPicker();
+		}
+
+		function resetProxyIPPoolPickerFilters() {
+			proxyIPListPickerState.search = '';
+			proxyIPListPickerState.filter = 'all';
+			proxyIPListPickerState.sort = 'default';
+			const searchEl = document.getElementById('proxyIPPoolPickerSearch');
+			const filterEl = document.getElementById('proxyIPPoolPickerFilter');
+			const sortEl = document.getElementById('proxyIPPoolPickerSort');
+			if (searchEl) searchEl.value = '';
+			if (filterEl) filterEl.value = 'all';
+			if (sortEl) sortEl.value = 'default';
+			renderProxyIPPoolPicker();
+		}
+
+		function checkProxyIPPoolPurity() {
+			const list = proxyIPListPickerState.visibleItems.length ? proxyIPListPickerState.visibleItems : proxyIPListPickerState.items;
+			const ips = list.map(item => IPPurityService.normalizeIpCandidate(item)).filter(Boolean);
+			if (!ips.length) {
+				if (typeof showToast === 'function') showToast('当前列表没有可查询纯净度的纯 IP 条目', 'info');
+				return;
+			}
+			IPPurityService.enqueueBatch('pool_picker', ips, () => renderProxyIPPoolPicker(), { force: true });
+		}
+
+		function renderProxyIPPoolPicker() {
+			const container = document.getElementById('proxyIPListContainer');
+			if (!container) return;
+			const prevScroll = container.scrollTop;
+			const { items, activeSet, checkedSet, search, filter, sort } = proxyIPListPickerState;
+			const q = search.toLowerCase();
+
+			let rows = items.map((item, idx) => {
+				const ip = IPPurityService.normalizeIpCandidate(item);
+				const rec = ip ? IPPurityService.getCached(ip) : null;
+				return { item, idx, ip, rec, isActive: activeSet.has(item), isChecked: checkedSet.has(item) };
+			}).filter(row => {
+				if (q) {
+					const org = row.rec?.org || '';
+					const prop = row.rec?.propLabel || '';
+					if (!row.item.toLowerCase().includes(q) && !org.toLowerCase().includes(q) && !prop.toLowerCase().includes(q)) {
+						return false;
+					}
+				}
+				if (filter === 'checked' && !row.isChecked) return false;
+				if (filter === 'active' && !row.isActive) return false;
+				if (filter === 'purity80' && !(row.rec?.status === 'ok' && (row.rec.score ?? -1) >= 80)) return false;
+				if (filter === 'purity50' && !(row.rec?.status === 'ok' && (row.rec.score ?? -1) >= 50)) return false;
+				if (filter === 'residential' && !(row.rec?.status === 'ok' && row.rec.propCategory === 'residential')) return false;
+				if (filter === 'datacenter' && !(row.rec?.status === 'ok' && row.rec.propCategory === 'datacenter')) return false;
+				return true;
+			});
+
+			if (sort === 'active') {
+				rows.sort((a, b) => (Number(b.isActive) - Number(a.isActive)) || (a.idx - b.idx));
+			} else if (sort === 'purity') {
+				rows.sort((a, b) => {
+					const sA = (a.rec?.status === 'ok' && a.rec.score !== null) ? a.rec.score : -1;
+					const sB = (b.rec?.status === 'ok' && b.rec.score !== null) ? b.rec.score : -1;
+					if (sA !== sB) return sB - sA;
+					return a.idx - b.idx;
+				});
+			}
+
+			proxyIPListPickerState.visibleItems = rows.map(r => r.item);
+			const visibleEl = document.getElementById('proxyIPListVisible');
+			if (visibleEl) visibleEl.textContent = rows.length;
+
+			const statsEl = document.getElementById('proxyIPPoolPickerStats');
+			if (statsEl) {
+				const purityCount = items.filter(it => {
+					const ip = IPPurityService.normalizeIpCandidate(it);
+					const rec = ip ? IPPurityService.getCached(ip) : null;
+					return rec && rec.status === 'ok';
+				}).length;
+				statsEl.textContent = `可见 ${rows.length}/${items.length} · 已测纯净度 ${purityCount}`;
+			}
+
+			if (!rows.length) {
+				container.innerHTML = '<div class="pnp-empty">没有匹配的条目，可调整搜索或筛选条件</div>';
+				updateProxyIPListCount();
+				return;
+			}
+
+			container.innerHTML = rows.map(row => {
+				const badgeHtml = IPPurityService.renderBadgeHtml(row.ip, { canQuery: !!row.ip });
+				const orgSub = row.rec?.status === 'ok' && row.rec.org ? ` · ${row.rec.org}` : '';
+				return `<label class="proxyip-pool-picker-row">
+					<input type="checkbox" class="proxyip-list-checkbox" value="${escapeHtml(row.item)}" data-idx="${row.idx}" ${row.isChecked ? 'checked' : ''}>
+					<span class="proxyip-pool-picker-ip">${escapeHtml(row.item)}${orgSub ? `<span style="color:#6b7280;font-size:11px;">${escapeHtml(orgSub)}</span>` : ''}</span>
+					${row.isActive ? '<span class="proxyip-pool-active-pill">✓ 已激活</span>' : ''}
+					${badgeHtml}
+					<span class="proxyip-pool-idx">#${row.idx + 1}</span>
+				</label>`;
+			}).join('');
+
+			container.scrollTop = prevScroll;
+			updateProxyIPListCount();
+		}
+
 		function closeProxyIPListPicker() {
+			IPPurityService.abortScope('pool_picker');
 			const modal = document.getElementById('proxyIPListPickerModal');
 			if (modal) modal.style.display = 'none';
 		}
 
 		function toggleProxyIPListSelectAll() {
 			const selectAll = document.getElementById('proxyIPListSelectAll');
-			const checkboxes = document.querySelectorAll('.proxyip-list-checkbox');
-			checkboxes.forEach(cb => cb.checked = selectAll.checked);
+			const checkboxes = document.querySelectorAll('#proxyIPListContainer .proxyip-list-checkbox');
+			checkboxes.forEach(cb => {
+				cb.checked = selectAll.checked;
+				if (selectAll.checked) proxyIPListPickerState.checkedSet.add(cb.value);
+				else proxyIPListPickerState.checkedSet.delete(cb.value);
+			});
 			updateProxyIPListCount();
 		}
 
 		function invertProxyIPListSelection() {
-			const checkboxes = document.querySelectorAll('.proxyip-list-checkbox');
-			checkboxes.forEach(cb => cb.checked = !cb.checked);
+			const checkboxes = document.querySelectorAll('#proxyIPListContainer .proxyip-list-checkbox');
+			checkboxes.forEach(cb => {
+				cb.checked = !cb.checked;
+				if (cb.checked) proxyIPListPickerState.checkedSet.add(cb.value);
+				else proxyIPListPickerState.checkedSet.delete(cb.value);
+			});
 			updateProxyIPListCount();
 		}
 
 		function updateProxyIPListCount() {
-			const checkboxes = document.querySelectorAll('.proxyip-list-checkbox');
-			const checked = document.querySelectorAll('.proxyip-list-checkbox:checked');
+			const checkboxes = document.querySelectorAll('#proxyIPListContainer .proxyip-list-checkbox');
+			const visibleChecked = document.querySelectorAll('#proxyIPListContainer .proxyip-list-checkbox:checked');
 
-			document.getElementById('proxyIPListSelected').textContent = checked.length;
+			document.getElementById('proxyIPListSelected').textContent = proxyIPListPickerState.checkedSet.size;
 
 			const selectAll = document.getElementById('proxyIPListSelectAll');
 			if (selectAll) {
-				selectAll.checked = checkboxes.length > 0 && checkboxes.length === checked.length;
-				selectAll.indeterminate = checked.length > 0 && checked.length < checkboxes.length;
+				selectAll.checked = checkboxes.length > 0 && checkboxes.length === visibleChecked.length;
+				selectAll.indeterminate = visibleChecked.length > 0 && visibleChecked.length < checkboxes.length;
 			}
 		}
 
 		function applyProxyIPListSelection() {
-			const checkboxes = document.querySelectorAll('.proxyip-list-checkbox:checked');
-			const selectedItems = Array.from(checkboxes).map(cb => cb.value);
+			const selectedItems = proxyIPListPickerState.items.filter(item => proxyIPListPickerState.checkedSet.has(item));
 
 			if (selectedItems.length === 0) {
 				if (typeof showToast === 'function') showToast('未选择任何 IP,自定义 PROXYIP 将被清空', 'warning');
@@ -27969,6 +29505,7 @@
 				if (typeof markModified === 'function') markModified('proxy');
 			}
 
+			if (typeof renderProxyIPPoolList === 'function') renderProxyIPPoolList();
 			closeProxyIPListPicker();
 
 			// ✅ 立即保存到服务器(不依赖主界面"保存"按钮)
@@ -28338,49 +29875,25 @@
 		}
 
 		function fillScanProxyIPList(htmlRows, placeholder) {
-			const box = document.getElementById('proxyIPProxyList');
-			if (!box) return;
-			box.innerHTML = htmlRows || `<div class="proxyip-scan-row" style="color:#9ca3af;">${placeholder || ''}</div>`;
+			if (typeof ProxyNodePicker !== 'undefined') {
+				ProxyNodePicker.setPlaceholder('proxyip', placeholder || '');
+			}
 		}
 
 		function renderProxyIPScanList(sortedProxies, verificationStatus) {
-			const box = document.getElementById('proxyIPProxyList');
-			if (!box) return;
-			if (!sortedProxies || !sortedProxies.length) {
-				fillScanProxyIPList('', '当前地区无数据');
-				return;
+			if (typeof ProxyNodePicker !== 'undefined') {
+				const selectEl = document.getElementById('proxyIPProxySelect');
+				const config = proxyConfigs['proxyip'];
+				const selectedCountry = document.getElementById(config.regionSelectId)?.value || '';
+				const proxies = (window[config.countryMap] && window[config.countryMap][selectedCountry]) || sortedProxies || [];
+				ProxyNodePicker.render('proxyip', {
+					selectedCountry,
+					proxies,
+					verificationStatus,
+					selectEl,
+					sortedProxies
+				});
 			}
-			box.innerHTML = sortedProxies.map(proxy => {
-				const status = verificationStatus[proxy.proxy] || { status: 'pending' };
-				let emoji = '⏳';
-				let statusText = '验证中';
-				if (status.status === 'success') {
-					const supportsV4 = status.supports_ipv4 === true;
-					const supportsV6 = status.supports_ipv6 === true;
-					if (supportsV4 && supportsV6) emoji = '✅✅';
-					else if (supportsV4 && !supportsV6) emoji = '✅🔴';
-					else if (!supportsV4 && supportsV6) emoji = '🔴✅';
-					else emoji = '🔴🔴';
-					statusText = `${status.responseTime}ms`;
-				} else if (status.status === 'timeout') {
-					emoji = '🔴';
-					statusText = '已超时';
-				} else if (status.status === 'failed') {
-					emoji = '🔴';
-					statusText = '不可用';
-				}
-				const company = proxyIPCompanyText(proxy);
-				const city = proxy.city || '';
-				const asn = proxy.asn ? `AS${proxy.asn}` : '';
-				const selected = typeof selectedProxyIPs !== 'undefined' && selectedProxyIPs.includes(proxy.proxy);
-				const disabled = status.status !== 'success';
-				const ip = proxy.proxy;
-				return `<div class="proxyip-scan-row ${disabled ? 'is-disabled' : 'is-success'} ${selected ? 'is-selected' : ''}" data-ip="${escapeHtml(ip)}" onclick="onScanProxyIPRowClick(this.dataset.ip, this)">
-					<span>${emoji} ${statusText}</span>
-					<span class="ip">${escapeHtml(proxy.ip || ip)}</span>
-					<span class="proxyip-org">${escapeHtml([city, asn, company].filter(Boolean).join(' · ') || '未知公司')}</span>
-				</div>`;
-			}).join('');
 		}
 
 		function proxyIPCompanyText(proxy) {
@@ -37620,6 +39133,7 @@
 					hideChainLibEmpty();
 					const proxySelect = document.getElementById('chainLibProxySelect');
 					if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+					if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(getChainLibConfigKey(), '请先选择地区');
 				}
 			}
 
@@ -37655,6 +39169,7 @@
 
 			const proxySelect = document.getElementById('chainLibProxySelect');
 			if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+			if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(getChainLibConfigKey(), '请先选择地区');
 			initChainLib();
 		}
 
@@ -37700,6 +39215,7 @@
 				chainLibRegionProtocol = null;
 				regionSelect.innerHTML = '<option value="">⏳ 正在拉取节点列表…</option>';
 				proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+				if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(key, '正在拉取节点列表…');
 				hideChainLibEmpty();
 				updateChainLibMeta();
 				loadChainSstpList(key);
@@ -37715,6 +39231,9 @@
 					populateProxyRegionSelect(key);
 					chainLibRegionProtocol = chainLibProtocol;
 				}
+				if (!regionSelect.value && typeof ProxyNodePicker !== 'undefined') {
+					ProxyNodePicker.setPlaceholder(key, '请先选择地区');
+				}
 				updateChainLibMeta();
 				return;
 			}
@@ -37723,6 +39242,7 @@
 			window[config.countryMap] = {};
 			regionSelect.innerHTML = '<option value="">正在加载公开代理...</option>';
 			proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+			if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(key, '正在加载公开代理...');
 			hideChainLibEmpty();
 			updateChainLibMeta();
 			loadChainLibList(key);
@@ -37749,6 +39269,7 @@
 
 					if (!listData.length) {
 						document.getElementById('chainLibRegionSelect').innerHTML = '<option value="">暂无可用地区</option>';
+						if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(key, '暂无可用地区');
 						showChainLibEmpty(`公开 ${protocolLabel} 代理暂未上线，可切换其他协议，或改用「自己填写」。`);
 						return;
 					}
@@ -37756,6 +39277,7 @@
 					hideChainLibEmpty();
 					populateProxyRegionSelect(key);
 					chainLibRegionProtocol = chainLibProtocol;
+					if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(key, '请先选择地区');
 					updateChainLibMeta();
 				})
 				.catch(error => {
@@ -37773,6 +39295,8 @@
 			const proxySelect = document.getElementById('chainLibProxySelect');
 			if (!config || !regionSelect || !proxySelect) return;
 
+			if (typeof IPPurityService !== 'undefined') IPPurityService.abortScope(`picker_${key}`);
+
 			// sstp：加载时已经全量测速过，切地区只是读结果，绝不能再发起 check
 			if (config.chainLibFormat === 'sstp-txt') {
 				chainSstpScan.regionPinned = true;
@@ -37783,6 +39307,7 @@
 
 				if (!regionSelect.value) {
 					proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+					if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(key, '请先选择地区');
 					updateChainLibMeta();
 					return;
 				}
@@ -37803,6 +39328,7 @@
 
 			if (!regionSelect.value) {
 				proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+				if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(key, '请先选择地区');
 				updateChainLibMeta();
 				return;
 			}
@@ -37922,6 +39448,7 @@
 				const regionSelect = document.getElementById('chainLibRegionSelect');
 				if (regionSelect) regionSelect.innerHTML = '<option value="">正在加载...</option>';
 				if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+				if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(key, '正在刷新 sstp 节点列表…');
 				updateChainLibMeta();
 				loadChainSstpList(key);
 				showToast('正在刷新 sstp 节点列表…', 'info');
@@ -37948,6 +39475,7 @@
 			const regionSelect = document.getElementById('chainLibRegionSelect');
 			if (regionSelect) regionSelect.innerHTML = '<option value="">正在加载...</option>';
 			if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+			if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(getChainLibConfigKey(), '请先选择地区');
 			initChainLib();
 			showToast('正在刷新代理列表…', 'info');
 		}
@@ -37955,6 +39483,7 @@
 		function abortChainLibVerification(key = getChainLibConfigKey()) {
 			const config = proxyConfigs[key];
 			if (!config) return;
+			if (typeof IPPurityService !== 'undefined') IPPurityService.abortScope(`picker_${key}`);
 			if (config.abortController) {
 				config.abortController.abort();
 				config.abortController = null;
@@ -38295,6 +39824,7 @@
 			const url = `${config.url || CHAIN_SSTP_LIST_URL}?_t=${Date.now()}`;
 			if (regionSelect) regionSelect.innerHTML = '<option value="">⏳ 正在拉取节点列表…</option>';
 			if (proxySelect) proxySelect.innerHTML = '<option value="">请先选择地区</option>';
+			if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(key, '正在拉取节点列表，请先选择地区...');
 			hideChainLibEmpty();
 
 			fetchWithAutoMirror(url, 'sstp 节点列表')
@@ -38541,6 +40071,7 @@
 			const libProxySelect = document.getElementById('chainLibProxySelect');
 			if (libRegionSelect) libRegionSelect.value = '';
 			if (libProxySelect) libProxySelect.innerHTML = '<option value="">请先选择地区</option>';
+			if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(getChainLibConfigKey(), '请先选择地区');
 			resetChainLibMap();
 			hideChainLibEmpty();
 
@@ -42998,6 +44529,7 @@
 			selectedProxyIPs = selectedProxyIPs.filter(item => item !== ip);
 			updateSelectedProxyIPsUI();
 			updateProxyIPConfirmButton();
+			if (typeof _doUpdateProxyDisplay === 'function') _doUpdateProxyDisplay('proxyip');
 		}
 
 		function updateSelectedProxyIPsUI() {
@@ -43055,6 +44587,7 @@
 			closeGetMoreProxyIPModal();
 
 			const config = proxyConfigs['proxyip'];
+			if (typeof IPPurityService !== 'undefined') IPPurityService.abortScope('picker_proxyip');
 			if (config.abortController) {
 				config.abortController.abort();
 				config.abortController = null;
@@ -43075,6 +44608,7 @@
 				modalId: 'exploreSocks5Modal',
 				regionSelectId: 'socks5RegionSelect',
 				proxySelectId: 'socks5ProxySelect',
+				proxyPickerId: 'socks5ProxyPicker',
 				proxySelectGroupId: 'socks5ProxySelectGroup',
 				confirmBtnId: 'socks5ConfirmBtn',
 				listData: 'socks5ListData',
@@ -43091,6 +44625,7 @@
 				modalId: 'exploreHTTPModal',
 				regionSelectId: 'httpRegionSelect',
 				proxySelectId: 'httpProxySelect',
+				proxyPickerId: 'httpProxyPicker',
 				proxySelectGroupId: 'httpProxySelectGroup',
 				confirmBtnId: 'httpConfirmBtn',
 				listData: 'httpListData',
@@ -43107,6 +44642,7 @@
 				modalId: 'exploreHTTPSModal',
 				regionSelectId: 'httpsRegionSelect',
 				proxySelectId: 'httpsProxySelect',
+				proxyPickerId: 'httpsProxyPicker',
 				proxySelectGroupId: 'httpsProxySelectGroup',
 				confirmBtnId: 'httpsConfirmBtn',
 				listData: 'httpsListData',
@@ -43123,6 +44659,7 @@
 				modalId: 'getMoreProxyIPModal',
 				regionSelectId: 'proxyIPDataRegionSelect',
 				proxySelectId: 'proxyIPProxySelect',
+				proxyPickerId: 'proxyIPProxyPicker',
 				proxySelectGroupId: 'proxyIPProxySelectGroup',
 				confirmBtnId: 'proxyIPConfirmBtn',
 				listData: 'proxyIPListData',
@@ -43145,6 +44682,7 @@
 				modalId: 'chainProxyModal',
 				regionSelectId: 'chainLibRegionSelect',
 				proxySelectId: 'chainLibProxySelect',
+				proxyPickerId: 'chainLibProxyPicker',
 				proxySelectGroupId: '',
 				confirmBtnId: 'btnAddChainProxy',
 				inputId: 'chainProxyAddress',
@@ -43166,6 +44704,7 @@
 			modalId: 'chainProxyModal',
 			regionSelectId: 'chainLibRegionSelect',
 			proxySelectId: 'chainLibProxySelect',
+			proxyPickerId: 'chainLibProxyPicker',
 			proxySelectGroupId: '',
 			confirmBtnId: 'btnAddChainProxy',
 			listData: 'chainSstpListData',
@@ -43278,20 +44817,19 @@
 				return status && status.status !== 'pending';
 			});
 
-			// 获取当前地区的所有代理，并按状态和延迟排序
-			const sortedProxies = [...proxies].sort((a, b) => {
-				const statusA = verificationStatus[a.proxy] || { status: 'pending' };
-				const statusB = verificationStatus[b.proxy] || { status: 'pending' };
-
-				// 可用的在前面，且按延迟从低到高
-				if (statusA.status === 'success' && statusB.status === 'success') {
-					return (statusA.responseTime || 0) - (statusB.responseTime || 0);
-				}
-				if (statusA.status === 'success') return -1;
-				if (statusB.status === 'success') return 1;
-
-				return 0;
-			});
+			// 获取当前地区的所有代理，并按搜索、筛选与排序条件整理
+			const sortedProxies = (typeof ProxyNodePicker !== 'undefined')
+				? ProxyNodePicker.filterAndSortProxies(type, proxies, verificationStatus)
+				: [...proxies].sort((a, b) => {
+					const statusA = verificationStatus[a.proxy] || { status: 'pending' };
+					const statusB = verificationStatus[b.proxy] || { status: 'pending' };
+					if (statusA.status === 'success' && statusB.status === 'success') {
+						return (statusA.responseTime || 0) - (statusB.responseTime || 0);
+					}
+					if (statusA.status === 'success') return -1;
+					if (statusB.status === 'success') return 1;
+					return 0;
+				});
 
 			// 检查是否有成功的代理
 			const successfulProxies = sortedProxies.filter(proxy => verificationStatus[proxy.proxy]?.status === 'success');
@@ -43348,17 +44886,25 @@
 
 			select.innerHTML = html;
 
-			if (type === 'proxyip' || selectId === 'proxyIPProxySelect') {
-				renderProxyIPScanList(sortedProxies, verificationStatus);
-			}
-
-			// 恢复用户的选择
+			// 恢复或自动选取首个可用代理（必须在渲染统一列表前完成，确保高亮同步）
 			if (successfulProxies.length > 0) {
 				if (currentValue && successfulProxies.some(p => p.proxy === currentValue)) {
 					select.value = currentValue;
 				} else {
 					select.value = successfulProxies[0].proxy;
 				}
+			} else {
+				select.value = '';
+			}
+
+			if (typeof ProxyNodePicker !== 'undefined' && proxyConfigs[type]?.proxyPickerId) {
+				ProxyNodePicker.render(type, {
+					selectedCountry,
+					proxies,
+					verificationStatus,
+					selectEl: select,
+					sortedProxies
+				});
 			}
 		}
 
@@ -43421,6 +44967,8 @@
 			document.getElementById(config.regionSelectId).innerHTML = '<option value="">加载中...</option>';
 			document.getElementById(config.proxySelectGroupId).style.display = 'block';
 			document.getElementById(config.confirmBtnId).disabled = true;
+			if (typeof IPPurityService !== 'undefined') IPPurityService.abortScope(`picker_${type}`);
+			if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(type, '请先选择地区');
 
 			// 初始化下拉框 focus/blur 监听（首次生效）
 			ensureProxySelectListeners(type);
@@ -43561,7 +45109,8 @@
 				modal.classList.remove('show');
 			}
 
-			// 停止正在进行的测试
+			// 停止正在进行的测试与纯净度队列
+			if (typeof IPPurityService !== 'undefined') IPPurityService.abortScope(`picker_${type}`);
 			if (config.abortController) {
 				config.abortController.abort();
 				config.abortController = null;
@@ -43582,7 +45131,34 @@
 
 			fetchWithAutoMirror(url, config.description)
 				.then(text => {
-					let data = JSON.parse(text);
+					const parsed = JSON.parse(text);
+					let data = Array.isArray(parsed)
+						? parsed
+						: (Array.isArray(parsed?.data) ? parsed.data : []);
+					if (type === 'proxyip') {
+						data = data.map(item => {
+							const m = item?.meta || {};
+							const port = Array.isArray(item?.port) ? item.port[0] : (item?.port || m._port || 443);
+							const ip = item?.ip || '';
+							const proxyAddr = item?.proxy || (port && Number(port) !== 443 ? `${ip}:${port}` : ip);
+							return {
+								...m,
+								...item,
+								ip,
+								proxy: proxyAddr,
+								clientIp: item?.clientIp || m.clientIp || ip,
+								country: item?.country || m.country || 'Unknown',
+								country_cn: item?.country_cn || m.country_cn || item?.country || m.country || '未知',
+								country_emoji: item?.country_emoji || m.country_emoji || '🌐',
+								continent: item?.continent || m.continent || 'OTHER',
+								city: item?.city || m.city || '',
+								asn: item?.asn || m.asn || '',
+								asOrganization: item?.asOrganization || m.asOrganization || '',
+								latitude: item?.latitude ?? m.latitude ?? null,
+								longitude: item?.longitude ?? m.longitude ?? null
+							};
+						}).filter(item => item.proxy && item.country);
+					}
 					window[config.listData] = data;
 					window[config.countryMap] = buildCountryMap(window[config.listData], window[config.countryMap]);
 					populateProxyRegionSelect(type);
@@ -43665,8 +45241,11 @@
 			const config = proxyConfigs[type];
 			const selectedCountry = document.getElementById(config.regionSelectId).value;
 
+			if (typeof IPPurityService !== 'undefined') IPPurityService.abortScope(`picker_${type}`);
+
 			if (!selectedCountry) {
 				document.getElementById(config.confirmBtnId).disabled = true;
+				if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(type, '请先选择地区');
 				return;
 			}
 
@@ -43689,7 +45268,7 @@
 			// 设置select为验证中状态
 			const select = document.getElementById(config.proxySelectId);
 			select.innerHTML = '<option value="">正在验证可用性，请稍候...</option>';
-			if (type === 'proxyip') fillScanProxyIPList('', '正在验证可用性，请稍候...');
+			if (typeof ProxyNodePicker !== 'undefined') ProxyNodePicker.setPlaceholder(type, '正在验证可用性，请稍候...');
 
 			// 显示代理列表
 			populateProxySelect(selectedCountry, config.proxySelectId, window[config.countryMap], window[config.verificationStatus], type);
@@ -43711,8 +45290,8 @@
 			}, config.abortController.signal);
 		}
 
-		// ===== 节流更新系统：避免移动端下拉框被频繁刷新 =====
-		const PROXY_DISPLAY_UPDATE_INTERVAL = 6000; // 节流间隔：6秒
+		// ===== 节流更新系统：250ms 节流合并批量测速更新，避免频繁重绘列表 =====
+		const PROXY_DISPLAY_UPDATE_INTERVAL = 250; // 节流间隔：250ms
 		const proxyDisplayUpdateState = {
 			proxyip: { lastUpdate: 0, pending: false, timer: null, selectOpen: false, listenersAdded: false },
 			socks5: { lastUpdate: 0, pending: false, timer: null, selectOpen: false, listenersAdded: false },
@@ -43757,59 +45336,27 @@
 		}
 
 		// 节流版 updateProxyDisplay —— 外部统一调用此函数
-		// 策略：下拉框关闭时实时更新；下拉框打开时每 6 秒节流更新一次
 		function updateProxyDisplay(type) {
 			const state = proxyDisplayUpdateState[type];
+			if (!state) return;
 			const now = Date.now();
 
-			// 下拉框未打开：直接实时更新
-			if (!state.selectOpen) {
+			if (isAllProxiesVerified(type) || now - state.lastUpdate >= PROXY_DISPLAY_UPDATE_INTERVAL) {
 				if (state.timer) { clearTimeout(state.timer); state.timer = null; }
 				_doUpdateProxyDisplay(type);
 				return;
 			}
 
-			// === 以下为下拉框打开状态的节流逻辑 ===
-
-			// 全部验证完成时强制安排一次更新（最终结果）
-			if (isAllProxiesVerified(type)) {
-				if (state.timer) { clearTimeout(state.timer); state.timer = null; }
-				// 距上次更新已超过节流间隔，直接更新
-				if (now - state.lastUpdate >= PROXY_DISPLAY_UPDATE_INTERVAL) {
-					_doUpdateProxyDisplay(type);
-				} else {
-					// 未到间隔，安排一个定时器确保最终结果会被刷新
-					state.pending = true;
-					if (!state.timer) {
-						const delay = PROXY_DISPLAY_UPDATE_INTERVAL - (now - state.lastUpdate);
-						state.timer = setTimeout(() => {
-							state.timer = null;
-							if (state.pending) {
-								_doUpdateProxyDisplay(type);
-							}
-						}, delay);
+			state.pending = true;
+			if (!state.timer) {
+				const delay = Math.max(16, PROXY_DISPLAY_UPDATE_INTERVAL - (now - state.lastUpdate));
+				state.timer = setTimeout(() => {
+					state.timer = null;
+					if (state.pending) {
+						_doUpdateProxyDisplay(type);
 					}
-				}
-				return;
+				}, delay);
 			}
-
-			// 节流：距上次更新不到 6 秒，延迟执行
-			if (now - state.lastUpdate < PROXY_DISPLAY_UPDATE_INTERVAL) {
-				state.pending = true;
-				if (!state.timer) {
-					const delay = PROXY_DISPLAY_UPDATE_INTERVAL - (now - state.lastUpdate);
-					state.timer = setTimeout(() => {
-						state.timer = null;
-						if (state.pending) {
-							_doUpdateProxyDisplay(type);
-						}
-					}, delay);
-				}
-				return;
-			}
-
-			// 已超过节流间隔，直接更新
-			_doUpdateProxyDisplay(type);
 		}
 
 		// 实际执行更新的内部函数
@@ -43890,7 +45437,8 @@
 				modal.classList.remove('show');
 			}
 
-			// 确认选择后停止剩余测试
+			// 确认选择后停止剩余测试与纯净度队列
+			if (typeof IPPurityService !== 'undefined') IPPurityService.abortScope(`picker_${type}`);
 			if (config.abortController) {
 				config.abortController.abort();
 				config.abortController = null;

@@ -25277,7 +25277,12 @@
 
 				function exportOptimizeResultsCsv() {
 					const rows = getSortedResults().map(({ item }) => item);
-					if (!rows.length) {
+					const purityBtn = document.getElementById('proxyIPPoolPurityBtn');
+			if (purityBtn) {
+				purityBtn.textContent = IPPurityService.isQueueRunning('pool_picker') ? '⏹ 停止检测' : '🔍 测纯净度';
+			}
+
+			if (!rows.length) {
 						els.selectionStatus.textContent = "暂无可导出的结果";
 						return false;
 					}
@@ -28346,26 +28351,85 @@
 
 		// ========== ip.net.coffee 纯净度服务 & 统一节点选择器 ==========
 		window.IPPurityService = (() => {
-			const AUTO_STORAGE_KEY = 'edt_purity_auto_query';
-			const MAX_CONCURRENT = 3;
+			const AUTO_STORAGE_KEY = 'edt_purity_auto_query_v2';
+			const CACHE_STORAGE_KEY = 'edt_purity_cache_v1';
+			const COOLDOWN_STORAGE_KEY = 'edt_purity_cooldown_until';
+			const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+			const CACHE_MAX_ENTRIES = 300;
+			const COOLDOWN_MS = 5 * 60 * 1000;
+			const MIN_REQUEST_INTERVAL_MS = 1500;
+			const JITTER_MS = 400;
 			const REQUEST_TIMEOUT_MS = 6000;
+			const AUTO_BATCH_LIMIT = 5;
+			const MANUAL_BATCH_LIMIT = 8;
+
 			const byIp = new Map();
 			const byCidr24 = new Map();
 			const inflight = new Map();
 			const scopeControllers = new Map();
-			const scopeQueues = new Map();
-			let rateLimited = false;
-			let rateLimitToastShown = false;
+			const globalQueue = [];
+			let workerActive = false;
+			let waitTimer = null;
+			let nextAllowedAt = 0;
+			let cooldownUntil = 0;
+			let cooldownToastShown = false;
 
 			function readAutoPref() {
 				try {
-					const raw = localStorage.getItem(AUTO_STORAGE_KEY);
-					return raw === null ? true : raw === '1';
+					return localStorage.getItem(AUTO_STORAGE_KEY) === '1';
 				} catch (_) {
-					return true;
+					return false;
 				}
 			}
 			let autoEnabled = readAutoPref();
+
+			function loadCooldownFromStorage() {
+				try {
+					const val = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
+					cooldownUntil = Number.isFinite(val) && val > Date.now() ? val : 0;
+				} catch (_) {
+					cooldownUntil = 0;
+				}
+			}
+
+			function saveCooldownToStorage(ts) {
+				cooldownUntil = ts;
+				try {
+					if (ts > Date.now()) localStorage.setItem(COOLDOWN_STORAGE_KEY, String(ts));
+					else localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+				} catch (_) { }
+			}
+
+			function loadCacheFromStorage() {
+				try {
+					const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+					if (!raw) return;
+					const parsed = JSON.parse(raw);
+					if (!parsed || typeof parsed !== 'object') return;
+					const now = Date.now();
+					for (const [ipKey, rec] of Object.entries(parsed)) {
+						if (!rec || rec.status !== 'ok' || !rec.fetchedAt || now - rec.fetchedAt > CACHE_TTL_MS) continue;
+						byIp.set(ipKey, rec);
+						const cidr = rec.cidr || toCidr24(ipKey);
+						if (cidr && !byCidr24.has(cidr)) byCidr24.set(cidr, rec);
+					}
+				} catch (_) { }
+			}
+
+			function saveCacheToStorage() {
+				try {
+					const now = Date.now();
+					const entries = [];
+					for (const [ipKey, rec] of byIp.entries()) {
+						if (rec && rec.status === 'ok' && rec.fetchedAt && now - rec.fetchedAt <= CACHE_TTL_MS) {
+							entries.push([ipKey, rec]);
+						}
+					}
+					entries.sort((a, b) => (b[1].fetchedAt || 0) - (a[1].fetchedAt || 0));
+					const trimmed = Object.fromEntries(entries.slice(0, CACHE_MAX_ENTRIES));
+					localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(trimmed));
+				} catch (_) { }
+			}
 
 			function isAutoEnabled() {
 				return autoEnabled;
@@ -28378,9 +28442,29 @@
 				} catch (_) { }
 			}
 
-			function isRateLimited() {
-				return rateLimited;
+			function isInCooldown() {
+				if (cooldownUntil > Date.now()) return true;
+				if (cooldownUntil > 0) {
+					saveCooldownToStorage(0);
+					cooldownToastShown = false;
+				}
+				return false;
 			}
+
+			function getCooldownRemainingSec() {
+				const diff = cooldownUntil - Date.now();
+				return diff > 0 ? Math.ceil(diff / 1000) : 0;
+			}
+
+			function isRateLimited() {
+				return isInCooldown();
+			}
+
+			function isQueueRunning(scopeKey) {
+				if (!scopeKey) return workerActive || globalQueue.length > 0;
+				return globalQueue.some(item => item.scopeKey === scopeKey) || (activeScopeKey === scopeKey);
+			}
+			let activeScopeKey = null;
 
 			function isIPv4(ip) {
 				if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip)) return false;
@@ -28472,23 +28556,62 @@
 			function getCached(ip) {
 				const norm = normalizeIpCandidate(ip);
 				if (!norm) return null;
-				if (byIp.has(norm)) return byIp.get(norm);
+				const now = Date.now();
+				if (byIp.has(norm)) {
+					const rec = byIp.get(norm);
+					if (rec.status !== 'ok' || !rec.fetchedAt || now - rec.fetchedAt <= CACHE_TTL_MS) return rec;
+					byIp.delete(norm);
+				}
 				const cidr = toCidr24(norm);
-				if (cidr && byCidr24.has(cidr)) return byCidr24.get(cidr);
+				if (cidr && byCidr24.has(cidr)) {
+					const rec = byCidr24.get(cidr);
+					if (rec.status !== 'ok' || !rec.fetchedAt || now - rec.fetchedAt <= CACHE_TTL_MS) return rec;
+					byCidr24.delete(cidr);
+				}
 				return null;
+			}
+
+			loadCooldownFromStorage();
+			loadCacheFromStorage();
+
+			function tripCircuitBreaker(httpStatus) {
+				saveCooldownToStorage(Date.now() + COOLDOWN_MS);
+				const currentScope = activeScopeKey;
+				activeScopeKey = null;
+				const affectedCallbacks = new Set();
+				while (globalQueue.length > 0) {
+					const item = globalQueue.shift();
+					if (item && item.scopeKey !== currentScope && typeof item.onUpdate === 'function') {
+						affectedCallbacks.add(item.onUpdate);
+					}
+				}
+				if (waitTimer) {
+					clearTimeout(waitTimer);
+					waitTimer = null;
+				}
+				for (const [key, ctrl] of scopeControllers.entries()) {
+					try { ctrl.abort(); } catch (_) { }
+					scopeControllers.delete(key);
+				}
+				if (!cooldownToastShown && typeof showToast === 'function') {
+					cooldownToastShown = true;
+					showToast(`ip.net.coffee 返回 ${httpStatus}（频率受限/风控），已立即停止批量查询并冷却 5 分钟；点击徽章可直接打开网页查看`, 'warning');
+				}
+				affectedCallbacks.forEach(cb => {
+					try { cb(); } catch (_) { }
+				});
 			}
 
 			async function fetchIpRisk(ip, options = {}) {
 				const norm = normalizeIpCandidate(ip);
 				if (!norm) return { status: 'na', ip: '' };
 				const force = !!options.force;
+				if (isInCooldown()) {
+					return getCached(norm) || { status: 'rate_limited', ip: norm, score: null };
+				}
 				if (!force) {
 					const cached = getCached(norm);
 					if (cached && (cached.status === 'ok' || cached.status === 'loading')) return cached;
-					if (rateLimited) return cached || { status: 'rate_limited', ip: norm };
-				} else {
-					rateLimited = false;
-					rateLimitToastShown = false;
 				}
 
 				const cidr = toCidr24(norm);
@@ -28515,16 +28638,12 @@
 							signal: ctrl.signal
 						});
 						clearTimeout(timer);
-						if (resp.status === 429) {
-							rateLimited = true;
-							const rec429 = { status: 'rate_limited', ip: norm, score: null };
-							byIp.set(norm, rec429);
+						if (resp.status === 403 || resp.status === 429) {
+							const recBlocked = { status: 'rate_limited', httpStatus: resp.status, ip: norm, score: null };
+							byIp.set(norm, recBlocked);
 							if (cidr && byCidr24.get(cidr)?.status === 'loading') byCidr24.delete(cidr);
-							if (!rateLimitToastShown && typeof showToast === 'function') {
-								rateLimitToastShown = true;
-								showToast('ip.net.coffee 查询频率受限，已暂停自动检测，可稍后点击单行重试', 'warning');
-							}
-							return rec429;
+							tripCircuitBreaker(resp.status);
+							return recBlocked;
 						}
 						if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 						const d = await resp.json();
@@ -28552,6 +28671,7 @@
 						};
 						byIp.set(norm, rec);
 						if (cidr) byCidr24.set(cidr, rec);
+						saveCacheToStorage();
 						return rec;
 					} catch (err) {
 						clearTimeout(timer);
@@ -28565,6 +28685,7 @@
 						if (cidr && byCidr24.get(cidr)?.status === 'loading') byCidr24.delete(cidr);
 						return errRec;
 					} finally {
+						nextAllowedAt = Date.now() + MIN_REQUEST_INTERVAL_MS + Math.floor(Math.random() * JITTER_MS);
 						if (extSignal) extSignal.removeEventListener('abort', onExtAbort);
 						inflight.delete(inflightKey);
 					}
@@ -28574,28 +28695,75 @@
 				return promise;
 			}
 
+			function scheduleGlobalWorker() {
+				if (workerActive || waitTimer || globalQueue.length === 0) return;
+				if (isInCooldown()) {
+					globalQueue.length = 0;
+					return;
+				}
+				const delay = Math.max(0, nextAllowedAt - Date.now());
+				const runNext = () => {
+					waitTimer = null;
+					if (workerActive || globalQueue.length === 0) return;
+					if (isInCooldown()) {
+						globalQueue.length = 0;
+						return;
+					}
+					const task = globalQueue.shift();
+					if (!task) return;
+					if (task.signal?.aborted) {
+						scheduleGlobalWorker();
+						return;
+					}
+					const cached = getCached(task.ip);
+					if (!task.force && cached && cached.status === 'ok') {
+						scheduleGlobalWorker();
+						return;
+					}
+					workerActive = true;
+					activeScopeKey = task.scopeKey;
+					fetchIpRisk(task.ip, { force: task.force, signal: task.signal }).finally(() => {
+						workerActive = false;
+						activeScopeKey = null;
+						if ((!task.signal?.aborted || isInCooldown()) && typeof task.onUpdate === 'function') {
+							try { task.onUpdate(); } catch (_) { }
+						}
+						scheduleGlobalWorker();
+					});
+				};
+				if (delay <= 0) {
+					waitTimer = setTimeout(runNext, 0);
+				} else {
+					waitTimer = setTimeout(runNext, delay);
+				}
+			}
+
 			function abortScope(scopeKey) {
 				if (!scopeKey) return;
+				for (let i = globalQueue.length - 1; i >= 0; i--) {
+					if (globalQueue[i].scopeKey === scopeKey) {
+						globalQueue.splice(i, 1);
+					}
+				}
+				if (globalQueue.length === 0 && waitTimer) {
+					clearTimeout(waitTimer);
+					waitTimer = null;
+				}
 				const ctrl = scopeControllers.get(scopeKey);
 				if (ctrl) {
 					ctrl.abort();
 					scopeControllers.delete(scopeKey);
 				}
-				const q = scopeQueues.get(scopeKey);
-				if (q) {
-					q.items = [];
-					q.running = false;
-				}
 			}
 
 			function enqueueBatch(scopeKey, rawIps, onUpdate, options = {}) {
-				if (!scopeKey || !Array.isArray(rawIps) || !rawIps.length) return;
+				if (!scopeKey || !Array.isArray(rawIps) || !rawIps.length) return 0;
 				const force = !!options.force;
-				if (force) {
-					rateLimited = false;
-					rateLimitToastShown = false;
-				} else if (rateLimited) {
-					return;
+				if (isInCooldown()) {
+					if (force && typeof showToast === 'function') {
+						showToast(`ip.net.coffee 限流冷却中（剩余约 ${getCooldownRemainingSec()} 秒），可点击徽章直接打开网页查看`, 'warning');
+					}
+					return 0;
 				}
 
 				const seenKeys = new Set();
@@ -28611,7 +28779,7 @@
 					if (!force && cached && (cached.status === 'error' || cached.status === 'rate_limited')) continue;
 					pendingIps.push(norm);
 				}
-				if (!pendingIps.length) return;
+				if (!pendingIps.length) return 0;
 
 				let ctrl = scopeControllers.get(scopeKey);
 				if (!ctrl || ctrl.signal.aborted) {
@@ -28621,52 +28789,33 @@
 				if (options.signal) {
 					if (options.signal.aborted) {
 						ctrl.abort();
-						return;
+						return 0;
 					}
 					options.signal.addEventListener('abort', () => abortScope(scopeKey), { once: true });
 				}
 
-				let state = scopeQueues.get(scopeKey);
-				if (!state) {
-					state = { items: [], active: 0, running: false, onUpdate };
-					scopeQueues.set(scopeKey, state);
-				}
-				state.onUpdate = onUpdate;
-				const queuedSet = new Set(state.items.map(ip => toCidr24(ip) || ip));
+				const queuedKeys = new Set(
+					globalQueue
+						.filter(item => item.scopeKey === scopeKey)
+						.map(item => toCidr24(item.ip) || item.ip)
+				);
+				let added = 0;
 				for (const ip of pendingIps) {
 					const k = toCidr24(ip) || ip;
-					if (!queuedSet.has(k)) {
-						queuedSet.add(k);
-						state.items.push(ip);
+					if (!queuedKeys.has(k)) {
+						queuedKeys.add(k);
+						globalQueue.push({
+							scopeKey,
+							ip,
+							force,
+							signal: ctrl.signal,
+							onUpdate
+						});
+						added++;
 					}
 				}
-
-				const pump = () => {
-					if (ctrl.signal.aborted || rateLimited) {
-						state.running = false;
-						if (rateLimited) state.items = [];
-						return;
-					}
-					while (state.active < MAX_CONCURRENT && state.items.length > 0) {
-						const nextIp = state.items.shift();
-						const cached = getCached(nextIp);
-						if (!force && cached && cached.status === 'ok') continue;
-						state.active++;
-						state.running = true;
-						fetchIpRisk(nextIp, { force, signal: ctrl.signal }).finally(() => {
-							state.active--;
-							if (!ctrl.signal.aborted && typeof state.onUpdate === 'function') {
-								state.onUpdate();
-							}
-							if (state.items.length > 0 && !rateLimited && !ctrl.signal.aborted) {
-								pump();
-							} else if (state.active === 0) {
-								state.running = false;
-							}
-						});
-					}
-				};
-				pump();
+				scheduleGlobalWorker();
+				return added;
 			}
 
 			function buildTooltip(rec, ip) {
@@ -28703,20 +28852,31 @@
 				if (rec && rec.status === 'loading') {
 					return '<span class="pnp-purity-badge is-loading" title="正在向 ip.net.coffee 查询纯净度">⏳ 纯净度</span>';
 				}
-				if (rec && (rec.status === 'error' || rec.status === 'rate_limited')) {
-					const tip = rec.status === 'rate_limited' ? '请求频率受限，点击重试查询' : '纯净度查询失败，点击重试';
-					return `<button type="button" class="pnp-purity-badge is-error" data-purity-retry="${escapeHtml(norm)}" title="${tip}">⚠️ 重试</button>`;
+				if ((rec && rec.status === 'rate_limited') || isInCooldown()) {
+					const sec = getCooldownRemainingSec();
+					const tip = sec > 0
+						? `ip.net.coffee 限流冷却中（剩余约 ${sec} 秒），点击直接打开网页查看`
+						: 'ip.net.coffee 限流，点击直接打开网页查看';
+					return `<a class="pnp-purity-badge is-error" href="https://ip.net.coffee/ip/${encodeURIComponent(norm)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(tip)}">🔒 网页查看</a>`;
+				}
+				if (rec && rec.status === 'error') {
+					return `<button type="button" class="pnp-purity-badge is-error" data-purity-retry="${escapeHtml(norm)}" title="纯净度查询失败，点击重试">⚠️ 重试</button>`;
 				}
 				if (options.canQuery !== false) {
-					return `<button type="button" class="pnp-purity-badge is-idle" data-purity-retry="${escapeHtml(norm)}" title="点击通过 ip.net.coffee 查询纯净度">🔍 纯净度</button>`;
+					return `<button type="button" class="pnp-purity-badge is-idle" data-purity-retry="${escapeHtml(norm)}" title="点击按需查询 ip.net.coffee 纯净度">🔍 查纯净度</button>`;
 				}
-				return '<span class="pnp-purity-badge is-na" title="测活可用后自动检测纯净度">待测活</span>';
+				return '<span class="pnp-purity-badge is-na" title="测活可用后再按需查纯净度">待测活</span>';
 			}
 
 			return {
+				AUTO_BATCH_LIMIT,
+				MANUAL_BATCH_LIMIT,
 				isAutoEnabled,
 				setAutoEnabled,
+				isInCooldown,
+				getCooldownRemainingSec,
 				isRateLimited,
+				isQueueRunning,
 				normalizeIpCandidate,
 				extractTargetIp,
 				getCached,
@@ -28797,11 +28957,11 @@
 								<div class="pnp-toolbar-meta">
 									<span class="pnp-stats"></span>
 									<div class="pnp-actions">
-										<label class="pnp-auto-toggle" title="测活成功节点自动低并发查询 ip.net.coffee 纯净度">
+										<label class="pnp-auto-toggle" title="默认关闭。开启后仅自动慢速串行查延迟最低的前 5 个可用节点（间隔 ≥1.5s 防限流）">
 											<input type="checkbox" class="pnp-auto-checkbox">
-											<span>自动纯净度</span>
+											<span>自动(前5)</span>
 										</label>
-										<button type="button" class="pnp-mini-btn pnp-check-purity-btn" title="立即检测当前可见可用节点的纯净度">🔍 查纯净度</button>
+										<button type="button" class="pnp-mini-btn pnp-check-purity-btn" title="按需慢速串行检测当前可见可用节点（每次最多 8 个未缓存网段，间隔 ≥1.5s）">🔍 查纯净度</button>
 										<button type="button" class="pnp-mini-btn pnp-reset-btn" title="重置搜索、筛选和排序">重置</button>
 									</div>
 								</div>
@@ -28876,9 +29036,12 @@
 							const targetIp = retryBtn.dataset.purityRetry;
 							const t = activeType();
 							if (targetIp) {
-								IPPurityService.fetchIpRisk(targetIp, {
-									force: true
-								}).then(() => _doUpdateProxyDisplay(t));
+								IPPurityService.enqueueBatch(
+									`picker_${t}`,
+									[targetIp],
+									() => _doUpdateProxyDisplay(t),
+									{ force: true }
+								);
 								_doUpdateProxyDisplay(t);
 							}
 							return;
@@ -28912,6 +29075,7 @@
 				const ipTypeEl = host.querySelector('.pnp-filter-iptype');
 				const stackEl = host.querySelector('.pnp-filter-stack');
 				const autoEl = host.querySelector('.pnp-auto-checkbox');
+				const checkBtn = host.querySelector('.pnp-check-purity-btn');
 				const resetBtn = host.querySelector('.pnp-reset-btn');
 				if (searchEl && document.activeElement !== searchEl && searchEl.value !== st.search) {
 					searchEl.value = st.search;
@@ -28922,6 +29086,10 @@
 				if (ipTypeEl) ipTypeEl.value = st.ipType;
 				if (stackEl) stackEl.value = st.stack;
 				if (autoEl) autoEl.checked = IPPurityService.isAutoEnabled();
+				if (checkBtn) {
+					const running = IPPurityService.isQueueRunning(`picker_${type}`);
+					checkBtn.textContent = running ? '⏹ 停止检测' : '🔍 查纯净度';
+				}
 				if (resetBtn) resetBtn.disabled = isDefaultState(st);
 			}
 
@@ -29045,6 +29213,19 @@
 			}
 
 			function triggerVisiblePurityCheck(type) {
+				const scopeKey = `picker_${type}`;
+				if (IPPurityService.isQueueRunning(scopeKey)) {
+					IPPurityService.abortScope(scopeKey);
+					_doUpdateProxyDisplay(type);
+					if (typeof showToast === 'function') showToast('已停止纯净度批量检测', 'info');
+					return;
+				}
+				if (IPPurityService.isInCooldown()) {
+					if (typeof showToast === 'function') {
+						showToast(`ip.net.coffee 限流冷却中（剩余约 ${IPPurityService.getCooldownRemainingSec()} 秒），可直接点击节点右侧链接打开网页查看`, 'warning');
+					}
+					return;
+				}
 				const config = proxyConfigs[type];
 				if (!config) return;
 				const regionSelect = document.getElementById(config.regionSelectId);
@@ -29056,20 +29237,26 @@
 				const proxies = window[config.countryMap]?.[selectedCountry] || [];
 				const statusMap = window[config.verificationStatus] || {};
 				const visible = filterAndSortProxies(type, proxies, statusMap);
-				const ips = visible
+				const uncachedIps = visible
 					.filter(p => statusMap[p.proxy]?.status === 'success')
 					.map(p => IPPurityService.extractTargetIp(p, statusMap[p.proxy]))
-					.filter(Boolean);
-				if (!ips.length) {
-					if (typeof showToast === 'function') showToast('暂无可查询纯净度的可用节点', 'info');
+					.filter(ip => ip && !IPPurityService.getCached(ip));
+				if (!uncachedIps.length) {
+					if (typeof showToast === 'function') showToast('当前可见可用节点均已有缓存或无纯 IP 落地信息', 'info');
 					return;
 				}
-				IPPurityService.enqueueBatch(
-					`picker_${type}`,
-					ips,
+				const batch = uncachedIps.slice(0, IPPurityService.MANUAL_BATCH_LIMIT);
+				const added = IPPurityService.enqueueBatch(
+					scopeKey,
+					batch,
 					() => _doUpdateProxyDisplay(type),
 					{ force: true }
 				);
+				_doUpdateProxyDisplay(type);
+				if (added > 0 && typeof showToast === 'function') {
+					const moreHint = uncachedIps.length > batch.length ? `（本批上限 ${batch.length} 个，查完可再点继续）` : '';
+					showToast(`已开始慢速串行检测 ${added} 个节点纯净度${moreHint}`, 'info');
+				}
 			}
 
 			function buildRowMeta(type, proxy, status) {
@@ -29129,7 +29316,7 @@
 					return s && s.status !== 'pending';
 				});
 
-				// 统计已获取纯净度的可用节点数
+				// 统计已获取纯净度的可用节点数（仅在用户显式开启「自动(前5)」时慢速串行查延迟最低的前 5 个）
 				let purityDoneCount = 0;
 				const autoBatchIps = [];
 				for (const p of successList) {
@@ -29139,7 +29326,11 @@
 					const rec = IPPurityService.getCached(ip);
 					if (rec && rec.status === 'ok') {
 						purityDoneCount++;
-					} else if (IPPurityService.isAutoEnabled() && !IPPurityService.isRateLimited()) {
+					} else if (
+						IPPurityService.isAutoEnabled()
+						&& !IPPurityService.isInCooldown()
+						&& autoBatchIps.length < IPPurityService.AUTO_BATCH_LIMIT
+					) {
 						autoBatchIps.push(ip);
 					}
 				}
@@ -29281,7 +29472,7 @@
 					e.stopPropagation();
 					const ip = retryBtn.dataset.purityRetry;
 					if (ip) {
-						IPPurityService.fetchIpRisk(ip, { force: true }).then(() => renderProxyIPPoolPicker());
+						IPPurityService.enqueueBatch('pool_picker', [ip], () => renderProxyIPPoolPicker(), { force: true });
 						renderProxyIPPoolPicker();
 					}
 				}
@@ -29363,13 +29554,34 @@
 		}
 
 		function checkProxyIPPoolPurity() {
-			const list = proxyIPListPickerState.visibleItems.length ? proxyIPListPickerState.visibleItems : proxyIPListPickerState.items;
-			const ips = list.map(item => IPPurityService.normalizeIpCandidate(item)).filter(Boolean);
-			if (!ips.length) {
-				if (typeof showToast === 'function') showToast('当前列表没有可查询纯净度的纯 IP 条目', 'info');
+			const scopeKey = 'pool_picker';
+			if (IPPurityService.isQueueRunning(scopeKey)) {
+				IPPurityService.abortScope(scopeKey);
+				renderProxyIPPoolPicker();
+				if (typeof showToast === 'function') showToast('已停止纯净度批量检测', 'info');
 				return;
 			}
-			IPPurityService.enqueueBatch('pool_picker', ips, () => renderProxyIPPoolPicker(), { force: true });
+			if (IPPurityService.isInCooldown()) {
+				if (typeof showToast === 'function') {
+					showToast(`ip.net.coffee 限流冷却中（剩余约 ${IPPurityService.getCooldownRemainingSec()} 秒），可点击右侧链接打开网页查看`, 'warning');
+				}
+				return;
+			}
+			const list = proxyIPListPickerState.visibleItems.length ? proxyIPListPickerState.visibleItems : proxyIPListPickerState.items;
+			const uncachedIps = list
+				.map(item => IPPurityService.normalizeIpCandidate(item))
+				.filter(ip => ip && !IPPurityService.getCached(ip));
+			if (!uncachedIps.length) {
+				if (typeof showToast === 'function') showToast('当前列表没有待查询的纯 IP 条目', 'info');
+				return;
+			}
+			const batch = uncachedIps.slice(0, IPPurityService.MANUAL_BATCH_LIMIT);
+			const added = IPPurityService.enqueueBatch(scopeKey, batch, () => renderProxyIPPoolPicker(), { force: true });
+			renderProxyIPPoolPicker();
+			if (added > 0 && typeof showToast === 'function') {
+				const moreHint = uncachedIps.length > batch.length ? `（本批上限 ${batch.length} 个，查完可再点继续）` : '';
+				showToast(`已开始慢速串行检测 ${added} 个 IP 纯净度${moreHint}`, 'info');
+			}
 		}
 
 		function renderProxyIPPoolPicker() {
@@ -29423,6 +29635,11 @@
 					return rec && rec.status === 'ok';
 				}).length;
 				statsEl.textContent = `可见 ${rows.length}/${items.length} · 已测纯净度 ${purityCount}`;
+			}
+
+			const purityBtn = document.getElementById('proxyIPPoolPurityBtn');
+			if (purityBtn) {
+				purityBtn.textContent = IPPurityService.isQueueRunning('pool_picker') ? '⏹ 停止检测' : '🔍 测纯净度';
 			}
 
 			if (!rows.length) {
@@ -47508,6 +47725,11 @@
 			if (tagbar) tagbar.style.display = '';
 
 			const rows = getFaqRows();
+			const purityBtn = document.getElementById('proxyIPPoolPurityBtn');
+			if (purityBtn) {
+				purityBtn.textContent = IPPurityService.isQueueRunning('pool_picker') ? '⏹ 停止检测' : '🔍 测纯净度';
+			}
+
 			if (!rows.length) {
 				renderFaqState('empty');
 				return;

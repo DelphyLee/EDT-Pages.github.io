@@ -4848,7 +4848,8 @@
 
 			.module-footer .btn-online-optimize:not(.hidden-section),
 			.module-footer .btn-api-optimize:not(.hidden-section),
-			.module-footer .btn-chain-proxy:not(.hidden-section) {
+			.module-footer .btn-chain-proxy:not(.hidden-section),
+			.module-footer .btn-ip-manager:not(.hidden-section) {
 				flex: 1;
 				min-width: calc(50% - 5px);
 			}
@@ -6426,6 +6427,22 @@
 		.btn-chain-proxy:active {
 			transform: translateY(0);
 			box-shadow: 0 2px 10px rgba(139, 92, 246, 0.4)
+		}
+
+		.btn-ip-manager {
+			background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+			color: #fff;
+			box-shadow: 0 4px 15px rgba(6, 182, 212, 0.35)
+		}
+
+		.btn-ip-manager:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 6px 25px rgba(6, 182, 212, 0.48)
+		}
+
+		.btn-ip-manager:active {
+			transform: translateY(0);
+			box-shadow: 0 2px 10px rgba(6, 182, 212, 0.35)
 		}
 
 		/* 带图标按钮：图标置于文字左侧 */
@@ -8617,6 +8634,11 @@
 
 		html.dark-mode .btn-chain-proxy {
 			background: var(--rf-background-2);
+			color: #fff
+		}
+
+		html.dark-mode .btn-ip-manager {
+			background: linear-gradient(135deg, #0891b2 0%, #0369a1 100%);
 			color: #fff
 		}
 
@@ -16169,7 +16191,8 @@
 
 			.module-footer .btn-online-optimize:not(.hidden-section),
 			.module-footer .btn-api-optimize:not(.hidden-section),
-			.module-footer .btn-chain-proxy:not(.hidden-section) {
+			.module-footer .btn-chain-proxy:not(.hidden-section),
+			.module-footer .btn-ip-manager:not(.hidden-section) {
 				min-width: calc(50% - 3px);
 			}
 
@@ -19350,6 +19373,762 @@
 				animation: none !important
 			}
 		}
+
+		/* ==================== 自定义优选 · 检测与管理弹窗 (.cipm-*) ==================== */
+		#customIPManagerModal .modal {
+			max-width: 1080px;
+			width: 96vw;
+			max-height: 92vh;
+			padding: 18px 20px;
+			text-align: left;
+			overflow: hidden;
+		}
+
+		.cipm-shell {
+			display: flex;
+			flex-direction: column;
+			max-height: calc(92vh - 36px);
+			gap: 10px;
+		}
+
+		.cipm-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			padding-right: 28px;
+			flex-shrink: 0;
+		}
+
+		.cipm-title-wrap {
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+			min-width: 0;
+		}
+
+		.cipm-title {
+			margin: 0;
+			font-size: 18px;
+			font-weight: 700;
+			color: var(--text-primary, #111827);
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.cipm-subtitle {
+			font-size: 12px;
+			color: var(--text-secondary, #6b7280);
+		}
+
+		.cipm-net-banner {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			padding: 8px 12px;
+			border-radius: 8px;
+			font-size: 12.5px;
+			line-height: 1.45;
+			flex-shrink: 0;
+			border: 1px solid #e5e7eb;
+			background: #f8fafc;
+			color: #334155;
+		}
+
+		.cipm-net-banner.is-warn {
+			background: #fffbeb;
+			border-color: #fcd34d;
+			color: #92400e;
+		}
+
+		.cipm-net-banner.is-ok {
+			background: #ecfdf5;
+			border-color: #a7f3d0;
+			color: #065f46;
+		}
+
+		.cipm-net-banner.is-hidden {
+			display: none;
+		}
+
+		html.dark-mode .cipm-net-banner {
+			background: #1f2937;
+			border-color: #374151;
+			color: #d1d5db;
+		}
+
+		html.dark-mode .cipm-net-banner.is-warn {
+			background: rgba(180, 83, 9, 0.22);
+			border-color: rgba(245, 158, 11, 0.45);
+			color: #fde68a;
+		}
+
+		html.dark-mode .cipm-net-banner.is-ok {
+			background: rgba(6, 95, 70, 0.24);
+			border-color: rgba(16, 185, 129, 0.45);
+			color: #a7f3d0;
+		}
+
+		.cipm-probe-bar {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			padding: 9px 12px;
+			border-radius: 10px;
+			background: #f3f4f6;
+			border: 1px solid #e5e7eb;
+			flex-shrink: 0;
+		}
+
+		html.dark-mode .cipm-probe-bar {
+			background: #111827;
+			border-color: #374151;
+		}
+
+		.cipm-probe-actions,
+		.cipm-probe-params {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.cipm-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 5px;
+			height: 31px;
+			padding: 0 11px;
+			border-radius: 7px;
+			border: 1px solid #d1d5db;
+			background: #ffffff;
+			color: #1f2937;
+			font-size: 12.5px;
+			font-weight: 600;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: all 0.15s ease;
+		}
+
+		.cipm-btn:hover:not(:disabled) {
+			border-color: #0284c7;
+			color: #0284c7;
+			background: #f0f9ff;
+		}
+
+		.cipm-btn:disabled {
+			opacity: 0.48;
+			cursor: not-allowed;
+		}
+
+		.cipm-btn-primary {
+			background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+			border-color: #059669;
+			color: #fff;
+		}
+
+		.cipm-btn-primary:hover:not(:disabled) {
+			background: linear-gradient(135deg, #059669 0%, #047857 100%);
+			border-color: #047857;
+			color: #fff;
+		}
+
+		.cipm-btn-danger {
+			background: #ef4444;
+			border-color: #dc2626;
+			color: #fff;
+		}
+
+		.cipm-btn-danger:hover:not(:disabled) {
+			background: #dc2626;
+			border-color: #b91c1c;
+			color: #fff;
+		}
+
+		.cipm-btn-accent {
+			background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+			border-color: #0284c7;
+			color: #fff;
+		}
+
+		.cipm-btn-accent:hover:not(:disabled) {
+			background: linear-gradient(135deg, #0891b2 0%, #0369a1 100%);
+			border-color: #0369a1;
+			color: #fff;
+		}
+
+		.cipm-btn-xs {
+			height: 25px;
+			padding: 0 8px;
+			font-size: 11.5px;
+			border-radius: 6px;
+		}
+
+		html.dark-mode .cipm-btn {
+			background: #1f2937;
+			border-color: #4b5563;
+			color: #e5e7eb;
+		}
+
+		html.dark-mode .cipm-btn:hover:not(:disabled) {
+			background: #374151;
+			border-color: #38bdf8;
+			color: #38bdf8;
+		}
+
+		html.dark-mode .cipm-btn-primary,
+		html.dark-mode .cipm-btn-danger,
+		html.dark-mode .cipm-btn-accent {
+			color: #fff;
+		}
+
+		.cipm-param-label {
+			font-size: 12px;
+			color: #4b5563;
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+		}
+
+		html.dark-mode .cipm-param-label {
+			color: #9ca3af;
+		}
+
+		.cipm-select-sm,
+		.cipm-input-sm {
+			height: 30px;
+			padding: 0 8px;
+			border-radius: 7px;
+			border: 1px solid #d1d5db;
+			background: #ffffff;
+			color: #111827;
+			font-size: 12.5px;
+			width: auto;
+		}
+
+		html.dark-mode .cipm-select-sm,
+		html.dark-mode .cipm-input-sm {
+			background: #1f2937;
+			border-color: #4b5563;
+			color: #f3f4f6;
+		}
+
+		.cipm-progress-wrap {
+			display: flex;
+			flex-direction: column;
+			gap: 5px;
+			flex-shrink: 0;
+		}
+
+		.cipm-progress-track {
+			width: 100%;
+			height: 6px;
+			border-radius: 999px;
+			background: #e5e7eb;
+			overflow: hidden;
+		}
+
+		html.dark-mode .cipm-progress-track {
+			background: #374151;
+		}
+
+		.cipm-progress-fill {
+			height: 100%;
+			width: 0%;
+			background: linear-gradient(90deg, #06b6d4, #10b981);
+			transition: width 0.2s ease;
+		}
+
+		.cipm-stats-line {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			font-size: 12px;
+			color: #4b5563;
+		}
+
+		html.dark-mode .cipm-stats-line {
+			color: #9ca3af;
+		}
+
+		.cipm-stats-pills {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+		}
+
+		.cipm-stat-pill {
+			padding: 2px 8px;
+			border-radius: 999px;
+			background: #e5e7eb;
+			color: #374151;
+			font-weight: 600;
+			font-size: 11.5px;
+		}
+
+		.cipm-stat-pill.is-ok {
+			background: #d1fae5;
+			color: #065f46;
+		}
+
+		.cipm-stat-pill.is-bad {
+			background: #fee2e2;
+			color: #991b1b;
+		}
+
+		.cipm-stat-pill.is-dup {
+			background: #fef3c7;
+			color: #92400e;
+		}
+
+		html.dark-mode .cipm-stat-pill {
+			background: #374151;
+			color: #e5e7eb;
+		}
+
+		html.dark-mode .cipm-stat-pill.is-ok {
+			background: rgba(16, 185, 129, 0.2);
+			color: #6ee7b7;
+		}
+
+		html.dark-mode .cipm-stat-pill.is-bad {
+			background: rgba(239, 68, 68, 0.22);
+			color: #fca5a5;
+		}
+
+		html.dark-mode .cipm-stat-pill.is-dup {
+			background: rgba(245, 158, 11, 0.22);
+			color: #fcd34d;
+		}
+
+		.cipm-tabs {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			flex-shrink: 0;
+		}
+
+		.cipm-tab {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			height: 28px;
+			padding: 0 10px;
+			border-radius: 999px;
+			border: 1px solid #e5e7eb;
+			background: #f9fafb;
+			color: #4b5563;
+			font-size: 12px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.14s ease;
+		}
+
+		.cipm-tab:hover {
+			border-color: #0284c7;
+			color: #0284c7;
+		}
+
+		.cipm-tab.is-active {
+			background: #0284c7;
+			border-color: #0284c7;
+			color: #fff;
+		}
+
+		.cipm-tab-count {
+			font-size: 11px;
+			padding: 0 5px;
+			border-radius: 999px;
+			background: rgba(0, 0, 0, 0.08);
+		}
+
+		.cipm-tab.is-active .cipm-tab-count {
+			background: rgba(255, 255, 255, 0.24);
+		}
+
+		html.dark-mode .cipm-tab {
+			background: #1f2937;
+			border-color: #374151;
+			color: #d1d5db;
+		}
+
+		html.dark-mode .cipm-tab.is-active {
+			background: #0284c7;
+			border-color: #0284c7;
+			color: #fff;
+		}
+
+		.cipm-filter-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px;
+			flex-shrink: 0;
+		}
+
+		.cipm-search {
+			flex: 1 1 200px;
+			min-width: 160px;
+			height: 31px;
+			padding: 0 10px;
+			border-radius: 7px;
+			border: 1px solid #d1d5db;
+			background: #ffffff;
+			color: #111827;
+			font-size: 12.5px;
+		}
+
+		html.dark-mode .cipm-search {
+			background: #1f2937;
+			border-color: #4b5563;
+			color: #f3f4f6;
+		}
+
+		.cipm-cleanup-row {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 6px;
+			padding: 7px 10px;
+			border-radius: 8px;
+			background: #f8fafc;
+			border: 1px dashed #cbd5e1;
+			flex-shrink: 0;
+		}
+
+		html.dark-mode .cipm-cleanup-row {
+			background: #0f172a;
+			border-color: #334155;
+		}
+
+		.cipm-threshold-group {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			font-size: 12px;
+			color: #4b5563;
+		}
+
+		html.dark-mode .cipm-threshold-group {
+			color: #9ca3af;
+		}
+
+		.cipm-threshold-input {
+			width: 66px !important;
+			height: 27px !important;
+			padding: 0 6px !important;
+			font-size: 12px !important;
+			border-radius: 6px !important;
+		}
+
+		.cipm-list-wrap {
+			display: flex;
+			flex-direction: column;
+			flex: 1 1 auto;
+			min-height: 190px;
+			border: 1px solid #e5e7eb;
+			border-radius: 10px;
+			overflow: hidden;
+			background: #ffffff;
+		}
+
+		html.dark-mode .cipm-list-wrap {
+			border-color: #374151;
+			background: #111827;
+		}
+
+		.cipm-list-head {
+			display: grid;
+			grid-template-columns: 28px minmax(220px, 1.8fr) 92px 115px 96px 102px 136px;
+			gap: 8px;
+			align-items: center;
+			padding: 7px 12px;
+			background: #f3f4f6;
+			border-bottom: 1px solid #e5e7eb;
+			font-size: 11.5px;
+			font-weight: 700;
+			color: #4b5563;
+			flex-shrink: 0;
+		}
+
+		html.dark-mode .cipm-list-head {
+			background: #1f2937;
+			border-bottom-color: #374151;
+			color: #9ca3af;
+		}
+
+		.cipm-list {
+			flex: 1 1 auto;
+			overflow-y: auto;
+			max-height: 360px;
+		}
+
+		.cipm-row {
+			display: grid;
+			grid-template-columns: 28px minmax(220px, 1.8fr) 92px 115px 96px 102px 136px;
+			gap: 8px;
+			align-items: center;
+			padding: 8px 12px;
+			border-bottom: 1px solid #f1f5f9;
+			font-size: 12.5px;
+			transition: background 0.12s ease, opacity 0.12s ease;
+		}
+
+		.cipm-row:nth-child(even) {
+			background: #fafafa;
+		}
+
+		.cipm-row:hover {
+			background: #f0f9ff;
+		}
+
+		.cipm-row.is-removed {
+			opacity: 0.48;
+			background: #fef2f2 !important;
+		}
+
+		.cipm-row.is-removed .cipm-col-main-addr {
+			text-decoration: line-through;
+		}
+
+		html.dark-mode .cipm-row {
+			border-bottom-color: #1f2937;
+			color: #e5e7eb;
+		}
+
+		html.dark-mode .cipm-row:nth-child(even) {
+			background: rgba(31, 41, 55, 0.42);
+		}
+
+		html.dark-mode .cipm-row:hover {
+			background: rgba(14, 116, 144, 0.2);
+		}
+
+		html.dark-mode .cipm-row.is-removed {
+			background: rgba(127, 29, 29, 0.25) !important;
+		}
+
+		.cipm-checkbox {
+			width: 15px !important;
+			height: 15px !important;
+			margin: 0 !important;
+			cursor: pointer;
+		}
+
+		.cipm-col-main {
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+		}
+
+		.cipm-col-main-top {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			flex-wrap: wrap;
+		}
+
+		.cipm-col-main-addr {
+			font-family: 'Fira Code', Consolas, monospace;
+			font-size: 12.5px;
+			font-weight: 600;
+			word-break: break-all;
+			color: #111827;
+		}
+
+		html.dark-mode .cipm-col-main-addr {
+			color: #f3f4f6;
+		}
+
+		.cipm-col-main-remark {
+			font-size: 11.5px;
+			color: #6b7280;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		html.dark-mode .cipm-col-main-remark {
+			color: #9ca3af;
+		}
+
+		.cipm-col-main-sub {
+			font-size: 11px;
+			color: #64748b;
+			word-break: break-all;
+		}
+
+		html.dark-mode .cipm-col-main-sub {
+			color: #94a3b8;
+		}
+
+		.cipm-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 3px;
+			padding: 2px 7px;
+			border-radius: 5px;
+			font-size: 11px;
+			font-weight: 600;
+			white-space: nowrap;
+			width: fit-content;
+		}
+
+		.cipm-type-ipv4 { background: #dbeafe; color: #1e40af; }
+		.cipm-type-ipv6 { background: #e0e7ff; color: #3730a3; }
+		.cipm-type-domain { background: #fae8ff; color: #86198f; }
+		.cipm-type-chain { background: #ede9fe; color: #5b21b6; }
+		.cipm-type-api { background: #ccfbf1; color: #115e59; }
+		.cipm-type-other_proto { background: #f3f4f6; color: #374151; }
+		.cipm-type-invalid { background: #fee2e2; color: #991b1b; }
+
+		.cipm-badge-dup { background: #fef3c7; color: #92400e; }
+		.cipm-status-idle { background: #f3f4f6; color: #4b5563; }
+		.cipm-status-probing { background: #dbeafe; color: #1d4ed8; }
+		.cipm-status-ok { background: #d1fae5; color: #065f46; }
+		.cipm-status-failed { background: #fee2e2; color: #991b1b; }
+		.cipm-status-skipped { background: #e5e7eb; color: #4b5563; }
+
+		html.dark-mode .cipm-type-ipv4 { background: rgba(37, 99, 235, 0.25); color: #93c5fd; }
+		html.dark-mode .cipm-type-ipv6 { background: rgba(79, 70, 229, 0.25); color: #a5b4fc; }
+		html.dark-mode .cipm-type-domain { background: rgba(162, 28, 175, 0.25); color: #f0abfc; }
+		html.dark-mode .cipm-type-chain { background: rgba(124, 58, 237, 0.25); color: #c4b5fd; }
+		html.dark-mode .cipm-type-api { background: rgba(13, 148, 136, 0.25); color: #5eead4; }
+		html.dark-mode .cipm-type-other_proto { background: #374151; color: #d1d5db; }
+		html.dark-mode .cipm-type-invalid { background: rgba(220, 38, 38, 0.25); color: #fca5a5; }
+		html.dark-mode .cipm-badge-dup { background: rgba(217, 119, 6, 0.26); color: #fcd34d; }
+		html.dark-mode .cipm-status-idle { background: #374151; color: #d1d5db; }
+		html.dark-mode .cipm-status-probing { background: rgba(37, 99, 235, 0.28); color: #93c5fd; }
+		html.dark-mode .cipm-status-ok { background: rgba(5, 150, 105, 0.28); color: #6ee7b7; }
+		html.dark-mode .cipm-status-failed { background: rgba(220, 38, 38, 0.28); color: #fca5a5; }
+		html.dark-mode .cipm-status-skipped { background: #374151; color: #9ca3af; }
+
+		.cipm-latency-good { color: #059669; font-weight: 700; }
+		.cipm-latency-mid { color: #d97706; font-weight: 700; }
+		.cipm-latency-bad { color: #dc2626; font-weight: 700; }
+		html.dark-mode .cipm-latency-good { color: #34d399; }
+		html.dark-mode .cipm-latency-mid { color: #fbbf24; }
+		html.dark-mode .cipm-latency-bad { color: #f87171; }
+
+		.cipm-col-actions {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 4px;
+			flex-wrap: wrap;
+		}
+
+		.cipm-empty {
+			padding: 34px 16px;
+			text-align: center;
+			color: #6b7280;
+			font-size: 13px;
+		}
+
+		.cipm-footer {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			padding-top: 8px;
+			border-top: 1px solid #e5e7eb;
+			flex-shrink: 0;
+		}
+
+		html.dark-mode .cipm-footer {
+			border-top-color: #374151;
+		}
+
+		.cipm-write-opts {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 12px;
+			font-size: 12.5px;
+			color: #374151;
+		}
+
+		html.dark-mode .cipm-write-opts {
+			color: #d1d5db;
+		}
+
+		.cipm-check-label {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			cursor: pointer;
+			user-select: none;
+		}
+
+		.cipm-check-label input[type="checkbox"] {
+			width: auto !important;
+			margin: 0 !important;
+			cursor: pointer;
+		}
+
+		.cipm-footer-bottom {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+		}
+
+		.cipm-summary {
+			font-size: 12.5px;
+			color: #4b5563;
+		}
+
+		html.dark-mode .cipm-summary {
+			color: #9ca3af;
+		}
+
+		.cipm-footer-btns {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		@media (max-width: 820px) {
+			#customIPManagerModal .modal {
+				width: 98vw;
+				padding: 14px 12px;
+			}
+
+			.cipm-list-head {
+				display: none;
+			}
+
+			.cipm-row {
+				grid-template-columns: 24px 1fr;
+				gap: 6px;
+				padding: 10px;
+			}
+
+			.cipm-col-main {
+				grid-column: 2;
+			}
+
+			.cipm-col-type,
+			.cipm-col-status,
+			.cipm-col-region,
+			.cipm-col-speed,
+			.cipm-col-actions {
+				grid-column: 2;
+			}
+
+			.cipm-col-actions {
+				justify-content: flex-start;
+				margin-top: 2px;
+			}
+		}
 	</style>
 
 </head>
@@ -19754,6 +20533,14 @@
 								<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
 								<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
 							</svg>链式代理</button>
+						<button type="button" class="btn btn-ip-manager btn-with-icon hidden-section"
+							id="customIPManagerBtn" onclick="openCustomIPManagerModal()"><svg xmlns="http://www.w3.org/2000/svg"
+								width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+								focusable="false">
+								<path d="M9 11l3 3L22 4" />
+								<path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+							</svg>检测与管理</button>
 						<div class="btn-group">
 							<button type="button" class="btn btn-secondary" onclick="cancelEdit('sub')" disabled
 								id="cancelSubBtn">取消</button>
@@ -27901,6 +28688,138 @@
 		</div>
 	</div>
 
+	<!-- 自定义优选 · 检测与管理弹窗 -->
+	<div class="modal-overlay" id="customIPManagerModal" onclick="if(event.target===event.currentTarget) closeCustomIPManagerModal()">
+		<div class="modal" onclick="event.stopPropagation()">
+			<button type="button" class="modal-close" onclick="closeCustomIPManagerModal()" style="cursor: pointer;">×</button>
+			<div class="cipm-shell">
+				<div class="cipm-header">
+					<div class="cipm-title-wrap">
+						<h2 class="cipm-title">🧪 自定义优选 · 检测与管理</h2>
+						<span class="cipm-subtitle">浏览器直连探测优选 IP 连通/延迟与按需下载测速；订阅接口与链式代理按需验活；所有更改确认后再点「应用到输入框」。</span>
+					</div>
+				</div>
+
+				<div class="cipm-net-banner is-hidden" id="cipmNetBanner">
+					<span id="cipmNetBannerText"></span>
+					<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmCheckLocalNetwork(true)">重新检测网络</button>
+				</div>
+
+				<div class="cipm-probe-bar">
+					<div class="cipm-probe-actions">
+						<button type="button" class="cipm-btn cipm-btn-primary" id="cipmStartProbeBtn" onclick="cipmToggleMainProbe()">⚡ 开始检测优选 IP</button>
+						<button type="button" class="cipm-btn cipm-btn-accent" id="cipmProbeCategoryBtn" style="display: none;" onclick="cipmProbeCurrentCategory()">🔍 检测当前分类</button>
+						<button type="button" class="cipm-btn" id="cipmRetryFailedBtn" onclick="cipmRetryFailed()" disabled>🔄 重测失效项</button>
+						<button type="button" class="cipm-btn" id="cipmSpeedSelectedBtn" onclick="cipmSpeedTestSelected()" disabled>🚀 测速所选 (串行)</button>
+					</div>
+					<div class="cipm-probe-params">
+						<label class="cipm-param-label">并发
+							<select id="cipmConcurrency" class="cipm-select-sm" title="并发探测数">
+								<option value="4">4</option>
+								<option value="6" selected>6</option>
+								<option value="10">10</option>
+							</select>
+						</label>
+						<label class="cipm-param-label">超时
+							<select id="cipmTimeout" class="cipm-select-sm" title="单次探测超时时间">
+								<option value="1500">1500ms</option>
+								<option value="2500" selected>2500ms</option>
+								<option value="4000">4000ms</option>
+							</select>
+						</label>
+					</div>
+				</div>
+
+				<div class="cipm-progress-wrap">
+					<div class="cipm-progress-track">
+						<div class="cipm-progress-fill" id="cipmProgressFill"></div>
+					</div>
+					<div class="cipm-stats-line">
+						<span id="cipmProgressText">等待检测（仅检测可直连的优选 IPv4 / IPv6）</span>
+						<div class="cipm-stats-pills" id="cipmStatsPills"></div>
+					</div>
+				</div>
+
+				<div class="cipm-tabs" id="cipmCategoryTabs"></div>
+
+				<div class="cipm-filter-row">
+					<input type="search" id="cipmSearchInput" class="cipm-search" placeholder="搜索 IP / 域名 / 端口 / 备注 / 机房(colo)..." oninput="cipmOnFilterChange()">
+					<select id="cipmStatusFilter" class="cipm-select-sm" onchange="cipmOnFilterChange()" title="按检测状态筛选">
+						<option value="all">状态：全部</option>
+						<option value="ok">仅看可用</option>
+						<option value="failed">仅看超时/失败</option>
+						<option value="idle">仅看未检测</option>
+						<option value="duplicate">仅看重复项</option>
+						<option value="skipped">仅看免测保留</option>
+						<option value="removed">仅看待移除</option>
+					</select>
+					<select id="cipmRegionFilter" class="cipm-select-sm" onchange="cipmOnFilterChange()" title="按地区/机房筛选">
+						<option value="all">地区：全部</option>
+					</select>
+					<select id="cipmSortMode" class="cipm-select-sm" onchange="cipmOnFilterChange()" title="列表排序方式">
+						<option value="original">排序：原始顺序</option>
+						<option value="latency">排序：延迟最低优先</option>
+						<option value="speed">排序：下载速度最高</option>
+						<option value="region_latency">排序：地区分组 + 延迟</option>
+						<option value="type_latency">排序：节点类型分组</option>
+					</select>
+				</div>
+
+				<div class="cipm-cleanup-row">
+					<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmRemoveFailed()">🧹 移除全部失效</button>
+					<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmDedupeItems()">✨ 一键去重</button>
+					<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmRemoveInvalidLines()">⚠️ 移除异常行</button>
+					<span class="cipm-threshold-group">
+						延迟 &gt;
+						<input type="number" id="cipmLatencyThreshold" class="cipm-input-sm cipm-threshold-input" value="300" min="10" max="10000" step="10">
+						ms
+						<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmRemoveSlowItems()">筛选移除</button>
+					</span>
+					<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmRestoreAll()" style="margin-left: auto;">↩️ 全部恢复</button>
+				</div>
+
+				<div class="cipm-list-wrap">
+					<div class="cipm-list-head">
+						<input type="checkbox" id="cipmSelectAll" class="cipm-checkbox" onchange="cipmToggleSelectAllVisible()" title="全选/取消全选当前可见行">
+						<span>地址 / 备注</span>
+						<span>类型</span>
+						<span>状态 / 延迟</span>
+						<span>地区 / 机房</span>
+						<span>下载速度</span>
+						<span style="text-align: right;">操作</span>
+					</div>
+					<div class="cipm-list" id="cipmListContainer"></div>
+				</div>
+
+				<div class="cipm-footer">
+					<div class="cipm-write-opts">
+						<label class="cipm-check-label" title="仅当实测成功且原备注中已有 [xxxms] 标签时，更新为本次实测延迟；没有该标签的备注保持原样">
+							<input type="checkbox" id="cipmUpdateLatencyTag" checked onchange="cipmRenderSummary()">
+							写回时刷新备注中的 [xxxms] 延迟
+						</label>
+						<label class="cipm-check-label" title="不勾选时，仅删除/去重并严格保持原相对顺序">
+							<input type="checkbox" id="cipmApplySort" onchange="cipmOnWritebackOptionChange()">
+							按当前排序重排写回
+						</label>
+						<label class="cipm-param-label" id="cipmNonIpPosWrap" style="display: none;">非纯 IP 项
+							<select id="cipmNonIpPosition" class="cipm-select-sm" onchange="cipmRenderSummary()">
+								<option value="top" selected>置顶（推荐）</option>
+								<option value="bottom">置底</option>
+							</select>
+						</label>
+					</div>
+					<div class="cipm-footer-bottom">
+						<span class="cipm-summary" id="cipmWritebackSummary">共 0 条</span>
+						<div class="cipm-footer-btns">
+							<button type="button" class="cipm-btn" onclick="closeCustomIPManagerModal()">取消</button>
+							<button type="button" class="cipm-btn cipm-btn-primary" id="cipmApplyBtn" onclick="applyCustomIPManagerChanges()">✅ 应用到输入框</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
 	<!-- 连接复用（XHTTP xmux 参数）详细设置弹窗 -->
 	<div class="modal-overlay" id="xmuxModal" onclick="closeXmuxModal(event)">
 		<div class="modal xmux-modal" onclick="event.stopPropagation()">
@@ -32651,6 +33570,14 @@
 					apiOptimizeBtn.classList.remove('hidden-section');
 				} else {
 					apiOptimizeBtn.classList.add('hidden-section');
+				}
+			}
+			const customIPManagerBtn = document.getElementById('customIPManagerBtn');
+			if (customIPManagerBtn) {
+				if (mode === 'custom') {
+					customIPManagerBtn.classList.remove('hidden-section');
+				} else {
+					customIPManagerBtn.classList.add('hidden-section');
 				}
 			}
 			updateChainProxyButtonVisibility(mode);
@@ -47943,9 +48870,14 @@
 			}
 		}
 
-		// Esc 关闭：确认框（层级最高）→ 向导弹窗 → 常见问题弹窗 → 悬浮菜单；都不发请求
+		// Esc 关闭：检测管理弹窗 → 确认框（层级最高）→ 向导弹窗 → 常见问题弹窗 → 悬浮菜单；都不发请求
 		document.addEventListener('keydown', function (event) {
 			if (event.key !== 'Escape') return;
+			const cipmModal = document.getElementById('customIPManagerModal');
+			if (cipmModal && cipmModal.classList.contains('show')) {
+				closeCustomIPManagerModal();
+				return;
+			}
 			const confirmModal = document.getElementById('nodeConfigConfirmModal');
 			if (confirmModal && confirmModal.classList.contains('show')) {
 				closeNodeConfigConfirm();
@@ -47973,6 +48905,1516 @@
 			syncHelpEntries();
 			startNodeConfigLoad(0);
 			startFaqLoad(0);
+		}
+
+		// ==================== 自定义优选 · 检测与管理模块 ====================
+		// === CIPM_PURE_START ===
+		const CIPM_TLS_PORTS = [443, 2053, 2083, 2087, 2096, 8443];
+
+		const CIPM_TYPE_META = {
+			ipv4: { label: '优选 IPv4', short: 'IPv4' },
+			ipv6: { label: '优选 IPv6', short: 'IPv6' },
+			domain: { label: '优选域名', short: '域名' },
+			chain: { label: '链式节点', short: '链式' },
+			api: { label: '订阅接口', short: '接口' },
+			other_proto: { label: '外部协议', short: '外部' },
+			invalid: { label: '格式异常', short: '异常' }
+		};
+
+		const CIPM_IATA_COUNTRY_FALLBACK = {
+			HKG: 'HK', SIN: 'SG', NRT: 'JP', KIX: 'JP', FUK: 'JP', OKA: 'JP',
+			TPE: 'TW', KHH: 'TW', ICN: 'KR', BKK: 'TH', KUL: 'MY', MNL: 'PH',
+			SGN: 'VN', HAN: 'VN', CGK: 'ID', BOM: 'IN', DEL: 'IN', DXB: 'AE',
+			LAX: 'US', SJC: 'US', SEA: 'US', SFO: 'US', ORD: 'US', IAD: 'US',
+			EWR: 'US', JFK: 'US', ATL: 'US', DFW: 'US', MIA: 'US', DEN: 'US',
+			BOS: 'US', PHX: 'US', IAH: 'US', YYZ: 'CA', YVR: 'CA', YUL: 'CA',
+			LHR: 'GB', MAN: 'GB', FRA: 'DE', MUC: 'DE', AMS: 'NL', CDG: 'FR',
+			MRS: 'FR', MAD: 'ES', MXP: 'IT', ZRH: 'CH', VIE: 'AT', WAW: 'PL',
+			ARN: 'SE', HEL: 'FI', OSL: 'NO', CPH: 'DK', DUB: 'IE', LIS: 'PT',
+			SYD: 'AU', MEL: 'AU', AKL: 'NZ', GRU: 'BR', EZE: 'AR', JNB: 'ZA'
+		};
+
+		function cipmIsValidIpv4(ip) {
+			if (typeof ip !== 'string') return false;
+			const parts = ip.split('.');
+			if (parts.length !== 4) return false;
+			return parts.every(part => {
+				if (!/^\d{1,3}$/.test(part)) return false;
+				if (part.length > 1 && part.startsWith('0')) return false;
+				const n = Number(part);
+				return n >= 0 && n <= 255;
+			});
+		}
+
+		function cipmIpv6ToBigInt(ip) {
+			if (!ip || /[^0-9a-fA-F:]/.test(ip)) return null;
+			if ((ip.match(/::/g) || []).length > 1) return null;
+			const sides = ip.split('::');
+			let left = sides[0] ? sides[0].split(':') : [];
+			const right = sides.length === 2 && sides[1] ? sides[1].split(':') : [];
+			if (sides.length === 1 && left.length !== 8) return null;
+			if (sides.length === 2) {
+				const fill = 8 - left.length - right.length;
+				if (fill < 1) return null;
+				left = [...left, ...Array(fill).fill('0'), ...right];
+			}
+			if (left.length !== 8) return null;
+			let result = 0n;
+			for (const group of left) {
+				if (!/^[0-9a-fA-F]{1,4}$/.test(group)) return null;
+				result = (result << 16n) + BigInt(parseInt(group, 16));
+			}
+			return result;
+		}
+
+		function cipmBigIntToIpv6(value) {
+			const groups = [];
+			for (let index = 7; index >= 0; index -= 1) {
+				groups.push(Number((value >> BigInt(index * 16)) & 0xffffn).toString(16));
+			}
+			let bestStart = -1;
+			let bestLength = 0;
+			for (let index = 0; index < groups.length;) {
+				if (groups[index] !== '0') {
+					index += 1;
+					continue;
+				}
+				let end = index;
+				while (end < groups.length && groups[end] === '0') end += 1;
+				const length = end - index;
+				if (length > bestLength && length > 1) {
+					bestStart = index;
+					bestLength = length;
+				}
+				index = end;
+			}
+			if (bestStart === -1) return groups.join(':');
+			const before = groups.slice(0, bestStart).join(':');
+			const after = groups.slice(bestStart + bestLength).join(':');
+			if (!before && !after) return '::';
+			if (!before) return `::${after}`;
+			if (!after) return `${before}::`;
+			return `${before}::${after}`;
+		}
+
+		function cipmNormalizeIpv6(ip) {
+			const val = cipmIpv6ToBigInt(String(ip || '').trim());
+			return val === null ? null : cipmBigIntToIpv6(val);
+		}
+
+		function cipmIpv4ToHex(ip) {
+			return ip.split('.').map(part => Number(part).toString(16).padStart(2, '0')).join('').toUpperCase();
+		}
+
+		function cipmIpv6ToLabel(ip) {
+			const norm = cipmNormalizeIpv6(ip);
+			return norm ? norm.toLowerCase().replace(/:/g, '-') : '';
+		}
+
+		function cipmNormalizeFullWidthForParse(line) {
+			let out = '';
+			let hasHash = false;
+			for (const ch of String(line || '')) {
+				if (ch === '＃' && !hasHash) {
+					out += '#';
+					hasHash = true;
+				} else if (ch === '#') {
+					out += '#';
+					hasHash = true;
+				} else if (ch === '：' && !hasHash) {
+					out += ':';
+				} else {
+					out += ch;
+				}
+			}
+			return out;
+		}
+
+		function cipmExtractRemarkHints(remark) {
+			const text = String(remark || '').trim();
+			let remarkLatency = null;
+			const latMatch = text.match(/\[\s*(\d+)\s*ms\s*\]/i);
+			if (latMatch) {
+				const val = Number(latMatch[1]);
+				if (Number.isFinite(val)) remarkLatency = val;
+			}
+			let remarkRegion = '';
+			const codeMatch = text.match(/^([A-Z]{2})(?:[\s\-_\|\/\[\(]|$)/);
+			if (codeMatch) {
+				remarkRegion = codeMatch[1];
+			} else {
+				const zhMap = [
+					[/香港/, 'HK'], [/台湾|台北/, 'TW'], [/日本|东京|大阪/, 'JP'],
+					[/新加坡/, 'SG'], [/韩国|首尔/, 'KR'], [/美国|洛杉矶|圣何塞|西雅图|纽约/, 'US'],
+					[/德国|法兰克福/, 'DE'], [/英国|伦敦/, 'GB'], [/荷兰|阿姆斯特丹/, 'NL'],
+					[/法国|巴黎/, 'FR'], [/加拿大/, 'CA'], [/澳大利亚|悉尼/, 'AU']
+				];
+				for (const [re, code] of zhMap) {
+					if (re.test(text)) {
+						remarkRegion = code;
+						break;
+					}
+				}
+			}
+			return { remarkLatency, remarkRegion };
+		}
+
+		function cipmParsePort(portStr) {
+			if (portStr === undefined || portStr === null || portStr === '') return 443;
+			if (!/^\d{1,5}$/.test(String(portStr))) return null;
+			const port = Number(portStr);
+			return port >= 1 && port <= 65535 ? port : null;
+		}
+
+		function cipmParseLine(rawLine, originalIndex) {
+			const raw = String(rawLine ?? '');
+			const trimmed = raw.trim();
+			if (!trimmed) return null;
+
+			const normalized = cipmNormalizeFullWidthForParse(trimmed);
+			const hashIdx = normalized.indexOf('#');
+			const body = (hashIdx >= 0 ? normalized.slice(0, hashIdx) : normalized).trim();
+			const remark = hashIdx >= 0 ? normalized.slice(hashIdx + 1) : '';
+			const chainMatch = remark.match(/\$(socks5|http|https|turn|sstp):\/\/([^#\s]+)/i);
+			const cleanRemark = chainMatch ? remark.slice(0, chainMatch.index).trim() : remark.trim();
+			const { remarkLatency, remarkRegion } = cipmExtractRemarkHints(cleanRemark);
+
+			const item = {
+				id: `cipm_${originalIndex}`,
+				originalIndex,
+				rawLine: raw,
+				trimmed,
+				body,
+				remark,
+				cleanRemark,
+				remarkLatency,
+				remarkRegion,
+				type: 'invalid',
+				entryKind: null,
+				host: '',
+				normalizedHost: '',
+				port: 443,
+				isWildcard: false,
+				isStandardTlsPort: false,
+				apiUrl: '',
+				protoName: '',
+				chainProto: '',
+				chainTarget: '',
+				canProbeEntry: false,
+				canProbeDomain: false,
+				canProbeApi: false,
+				canProbeChain: false,
+				probeStatus: 'idle',
+				skipReason: '',
+				error: '',
+				latency: null,
+				colo: '',
+				country: '',
+				probeType: '',
+				resolvedIps: [],
+				apiResultCount: null,
+				chainStatus: 'idle',
+				chainLatency: null,
+				chainExitIp: '',
+				chainLoc: '',
+				chainError: '',
+				speedState: 'idle',
+				speedRemaining: 0,
+				speedMbps: null,
+				dedupeKey: '',
+				isDuplicate: false,
+				duplicateGroupSize: 1,
+				isDuplicateWinner: true,
+				removed: false,
+				selected: false
+			};
+
+			if (!body) {
+				item.type = 'invalid';
+				item.probeStatus = 'skipped';
+				item.skipReason = '缺少地址主体';
+				item.error = '格式异常：缺少地址';
+				return item;
+			}
+
+			// 1. 订阅接口 / API（sub://, https://, http://, 或 sub=domain）
+			const subParamMatch = normalized.match(/sub\s*=\s*([^\s&#]+)/i);
+			if (/^sub:\/\//i.test(body) || /^https?:\/\//i.test(body) || (subParamMatch && subParamMatch[1].trim().includes('.'))) {
+				item.type = 'api';
+				if (/^sub:\/\//i.test(body) || /^https?:\/\//i.test(body)) {
+					item.apiUrl = body;
+				} else {
+					const subHost = subParamMatch[1].trim();
+					const hasProxyIpTrue = normalized.toLowerCase().includes('proxyip=true');
+					item.apiUrl = `sub://${subHost}${hasProxyIpTrue ? '?proxyip=true' : ''}`;
+				}
+				item.host = item.apiUrl;
+				item.normalizedHost = item.apiUrl.toLowerCase();
+				item.canProbeApi = true;
+				item.probeStatus = 'idle';
+				return item;
+			}
+
+			// 2. 其他完整协议节点（vless://, vmess://, trojan://, ss:// 等）
+			const protoMatch = body.match(/^([a-zA-Z][a-zA-Z0-9+.\-]*):\/\//);
+			if (protoMatch) {
+				item.type = 'other_proto';
+				item.protoName = protoMatch[1].toLowerCase();
+				item.host = body;
+				item.normalizedHost = body;
+				item.probeStatus = 'skipped';
+				item.skipReason = '外部协议（免测保留）';
+				return item;
+			}
+
+			// 3. 解析 IPv6 / IPv4 / 域名（支持后接链式代理）
+			let entryKind = null;
+			let host = '';
+			let normalizedHost = '';
+			let port = null;
+			let isWildcard = false;
+
+			const v6Match = body.match(/^\[([^\]]+)\](?::(\d+))?$/);
+			if (v6Match) {
+				const normV6 = cipmNormalizeIpv6(v6Match[1]);
+				port = cipmParsePort(v6Match[2]);
+				if (normV6 && port !== null) {
+					entryKind = 'ipv6';
+					host = normV6;
+					normalizedHost = normV6;
+				}
+			} else {
+				const hostPortMatch = body.match(/^([^\s:\/#]+)(?::(\d+))?$/);
+				if (hostPortMatch) {
+					const rawHost = hostPortMatch[1];
+					port = cipmParsePort(hostPortMatch[2]);
+					if (port !== null) {
+						if (/^[\d.]+$/.test(rawHost)) {
+							if (cipmIsValidIpv4(rawHost)) {
+								entryKind = 'ipv4';
+								host = rawHost;
+								normalizedHost = rawHost;
+							}
+						} else if (rawHost.includes('*')) {
+							if (/^[a-zA-Z0-9.*\-]+$/.test(rawHost) && rawHost.includes('.')) {
+								entryKind = 'domain';
+								host = rawHost;
+								normalizedHost = rawHost.toLowerCase();
+								isWildcard = true;
+							}
+						} else if (/^[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9\-]*[a-zA-Z0-9])?)+$/.test(rawHost)) {
+							entryKind = 'domain';
+							host = rawHost;
+							normalizedHost = rawHost.toLowerCase();
+						}
+					}
+				}
+			}
+
+			if (!entryKind) {
+				item.type = 'invalid';
+				item.probeStatus = 'skipped';
+				item.skipReason = '无法解析为合法节点';
+				item.error = '格式异常';
+				return item;
+			}
+
+			item.entryKind = entryKind;
+			item.host = host;
+			item.normalizedHost = normalizedHost;
+			item.port = port;
+			item.isWildcard = isWildcard;
+			item.isStandardTlsPort = CIPM_TLS_PORTS.includes(port);
+
+			if (chainMatch) {
+				item.type = 'chain';
+				item.chainProto = chainMatch[1].toLowerCase();
+				item.chainTarget = chainMatch[2];
+				item.canProbeChain = true;
+			} else {
+				item.type = entryKind;
+			}
+
+			if (entryKind === 'ipv4' || entryKind === 'ipv6') {
+				if (item.isStandardTlsPort) {
+					item.canProbeEntry = true;
+					item.probeStatus = 'idle';
+				} else {
+					item.probeStatus = 'skipped';
+					item.skipReason = `非标端口 :${port}（免测保留）`;
+				}
+			} else if (entryKind === 'domain') {
+				if (isWildcard) {
+					item.probeStatus = 'skipped';
+					item.skipReason = '通配域名（免测保留）';
+				} else {
+					item.canProbeDomain = true;
+					item.probeStatus = 'idle';
+				}
+			}
+
+			return item;
+		}
+
+		function cipmParseText(text) {
+			const lines = String(text || '').split(/\r\n|\r|\n/);
+			const items = [];
+			for (let i = 0; i < lines.length; i += 1) {
+				const parsed = cipmParseLine(lines[i], i);
+				if (parsed) items.push(parsed);
+			}
+			return cipmAnalyzeDuplicates(items);
+		}
+
+		function cipmComputeDedupeKey(item) {
+			if (!item) return '';
+			if (item.type === 'ipv4' || item.type === 'ipv6') {
+				return `${item.entryKind}:${item.normalizedHost}:${item.port}`;
+			}
+			if (item.type === 'domain') {
+				return `domain:${item.normalizedHost}:${item.port}`;
+			}
+			if (item.type === 'chain') {
+				return `chain:${item.entryKind}:${item.normalizedHost}:${item.port}|${item.chainProto}:${item.chainTarget.toLowerCase()}`;
+			}
+			if (item.type === 'api') {
+				return `api:${item.normalizedHost}`;
+			}
+			if (item.type === 'other_proto') {
+				return `other:${item.body}`;
+			}
+			return `invalid:${item.trimmed}`;
+		}
+
+		function cipmWinnerRank(item) {
+			const statusScore = item.probeStatus === 'ok' ? 0 : (item.probeStatus === 'idle' || item.probeStatus === 'skipped' || item.probeStatus === 'probing' ? 1 : 2);
+			const latencyScore = item.probeStatus === 'ok' && Number.isFinite(item.latency) ? item.latency : 999999;
+			return [statusScore, latencyScore, item.originalIndex];
+		}
+
+		function cipmAnalyzeDuplicates(items) {
+			const groups = new Map();
+			for (const item of items) {
+				const key = cipmComputeDedupeKey(item);
+				item.dedupeKey = key;
+				if (!groups.has(key)) groups.set(key, []);
+				groups.get(key).push(item);
+			}
+			for (const group of groups.values()) {
+				const size = group.length;
+				if (size <= 1) {
+					group[0].isDuplicate = false;
+					group[0].duplicateGroupSize = 1;
+					group[0].isDuplicateWinner = true;
+					continue;
+				}
+				let winner = group[0];
+				for (let i = 1; i < group.length; i += 1) {
+					const a = cipmWinnerRank(group[i]);
+					const b = cipmWinnerRank(winner);
+					if (a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]) || (a[0] === b[0] && a[1] === b[1] && a[2] < b[2])) {
+						winner = group[i];
+					}
+				}
+				for (const item of group) {
+					item.isDuplicate = true;
+					item.duplicateGroupSize = size;
+					item.isDuplicateWinner = item === winner;
+				}
+			}
+			return items;
+		}
+
+		function cipmRefreshRemarkLatency(rawLine, latencyMs) {
+			const line = String(rawLine ?? '');
+			if (!Number.isFinite(latencyMs)) return line;
+			const hashIdx = line.indexOf('#');
+			const fullHashIdx = line.indexOf('＃');
+			const sepIdx = hashIdx >= 0 && (fullHashIdx < 0 || hashIdx < fullHashIdx) ? hashIdx : fullHashIdx;
+			if (sepIdx < 0) return line;
+			const prefix = line.slice(0, sepIdx + 1);
+			const comment = line.slice(sepIdx + 1);
+			const chainMatch = comment.match(/\$(socks5|http|https|turn|sstp):\/\//i);
+			const remarkPart = chainMatch ? comment.slice(0, chainMatch.index) : comment;
+			const chainTail = chainMatch ? comment.slice(chainMatch.index) : '';
+			if (!/\[\s*\d+\s*ms\s*\]/i.test(remarkPart)) return line;
+			const updatedRemark = remarkPart.replace(/\[\s*\d+\s*ms\s*\]/i, `[${Math.round(latencyMs)}ms]`);
+			return `${prefix}${updatedRemark}${chainTail}`;
+		}
+
+		function cipmEffectiveRegion(item) {
+			return (item.country || item.colo || item.remarkRegion || '未知').toUpperCase();
+		}
+
+		function cipmEffectiveLatency(item) {
+			if (item.probeStatus === 'ok' && Number.isFinite(item.latency)) return item.latency;
+			return Number.POSITIVE_INFINITY;
+		}
+
+		function cipmCompareItems(a, b, sortMode) {
+			if (sortMode === 'latency') {
+				const diff = cipmEffectiveLatency(a) - cipmEffectiveLatency(b);
+				return diff !== 0 ? diff : a.originalIndex - b.originalIndex;
+			}
+			if (sortMode === 'speed') {
+				const sa = Number.isFinite(a.speedMbps) ? a.speedMbps : -1;
+				const sb = Number.isFinite(b.speedMbps) ? b.speedMbps : -1;
+				if (sb !== sa) return sb - sa;
+				const diff = cipmEffectiveLatency(a) - cipmEffectiveLatency(b);
+				return diff !== 0 ? diff : a.originalIndex - b.originalIndex;
+			}
+			if (sortMode === 'region_latency') {
+				const ra = cipmEffectiveRegion(a);
+				const rb = cipmEffectiveRegion(b);
+				if (ra !== rb) {
+					if (ra === '未知') return 1;
+					if (rb === '未知') return -1;
+					return ra.localeCompare(rb);
+				}
+				const diff = cipmEffectiveLatency(a) - cipmEffectiveLatency(b);
+				return diff !== 0 ? diff : a.originalIndex - b.originalIndex;
+			}
+			if (sortMode === 'type_latency') {
+				const order = { api: 0, other_proto: 1, domain: 2, chain: 3, ipv4: 4, ipv6: 5, invalid: 6 };
+				const ta = order[a.type] ?? 9;
+				const tb = order[b.type] ?? 9;
+				if (ta !== tb) return ta - tb;
+				const diff = cipmEffectiveLatency(a) - cipmEffectiveLatency(b);
+				return diff !== 0 ? diff : a.originalIndex - b.originalIndex;
+			}
+			return a.originalIndex - b.originalIndex;
+		}
+
+		function cipmBuildWriteback(items, options = {}) {
+			const updateLatencyTag = options.updateLatencyTag !== false;
+			const applySort = Boolean(options.applySort);
+			const sortMode = options.sortMode || 'original';
+			const nonIpPosition = options.nonIpPosition === 'bottom' ? 'bottom' : 'top';
+
+			const kept = [];
+			const breakdown = { total: items.length, kept: 0, removed: 0, failedRemoved: 0, dupRemoved: 0, invalidRemoved: 0, otherRemoved: 0 };
+
+			for (const item of items) {
+				if (item.removed) {
+					breakdown.removed += 1;
+					if (item.type === 'invalid') breakdown.invalidRemoved += 1;
+					else if (item.isDuplicate && !item.isDuplicateWinner) breakdown.dupRemoved += 1;
+					else if (item.probeStatus === 'failed') breakdown.failedRemoved += 1;
+					else breakdown.otherRemoved += 1;
+				} else {
+					kept.push(item);
+				}
+			}
+			breakdown.kept = kept.length;
+
+			let ordered;
+			if (!applySort || sortMode === 'original') {
+				ordered = [...kept].sort((a, b) => a.originalIndex - b.originalIndex);
+			} else {
+				const ipItems = kept.filter(it => it.type === 'ipv4' || it.type === 'ipv6');
+				const nonIpItems = kept.filter(it => it.type !== 'ipv4' && it.type !== 'ipv6').sort((a, b) => a.originalIndex - b.originalIndex);
+				ipItems.sort((a, b) => cipmCompareItems(a, b, sortMode));
+				ordered = nonIpPosition === 'bottom' ? [...ipItems, ...nonIpItems] : [...nonIpItems, ...ipItems];
+			}
+
+			const outLines = ordered.map(item => {
+				if (updateLatencyTag && item.probeStatus === 'ok' && Number.isFinite(item.latency)) {
+					return cipmRefreshRemarkLatency(item.rawLine, item.latency);
+				}
+				return item.rawLine;
+			});
+
+			return {
+				text: outLines.join('\n'),
+				keptCount: breakdown.kept,
+				removedCount: breakdown.removed,
+				breakdown
+			};
+		}
+		// === CIPM_PURE_END ===
+
+		const cipmState = {
+			items: [],
+			activeTab: 'all',
+			locationsMap: null,
+			locationsPromise: null,
+			mainRun: null,
+			speedRun: null,
+			speedTargetId: null,
+			auxRun: null
+		};
+
+		function cipmGetBestHost() {
+			try {
+				const cached = window.localStorage.getItem('bestcf:active-best-host');
+				if (cached && cached.trim()) return cached.trim();
+			} catch (e) { }
+			return 'ns.psb.kdns.fr';
+		}
+
+		function cipmBuildProbeUrl(entryKind, host, port, path, params = {}) {
+			const label = entryKind === 'ipv4' ? cipmIpv4ToHex(host) : cipmIpv6ToLabel(host);
+			const search = new URLSearchParams({ _t: String(Date.now()), ...params });
+			return `https://${label}.${cipmGetBestHost()}:${port}/${path}?${search.toString()}`;
+		}
+
+		async function cipmEnsureLocationsMap() {
+			if (cipmState.locationsMap) return cipmState.locationsMap;
+			if (cipmState.locationsPromise) return cipmState.locationsPromise;
+			cipmState.locationsPromise = (async () => {
+				const map = new Map();
+				Object.entries(CIPM_IATA_COUNTRY_FALLBACK).forEach(([k, v]) => map.set(k, { iata: k, cca2: v }));
+				try {
+					const resp = await fetch('/locations', { cache: 'force-cache' });
+					if (resp.ok) {
+						const data = await resp.json();
+						if (Array.isArray(data)) {
+							for (const row of data) {
+								if (row && row.iata) map.set(String(row.iata).toUpperCase(), row);
+							}
+						}
+					}
+				} catch (e) { }
+				cipmState.locationsMap = map;
+				return map;
+			})();
+			return cipmState.locationsPromise;
+		}
+
+		function cipmResolveCountryFromColo(colo, fallbackCountry) {
+			if (colo && cipmState.locationsMap) {
+				const hit = cipmState.locationsMap.get(String(colo).toUpperCase());
+				if (hit && hit.cca2) return String(hit.cca2).toUpperCase();
+			}
+			if (colo && CIPM_IATA_COUNTRY_FALLBACK[String(colo).toUpperCase()]) {
+				return CIPM_IATA_COUNTRY_FALLBACK[String(colo).toUpperCase()];
+			}
+			return fallbackCountry ? String(fallbackCountry).toUpperCase() : '';
+		}
+
+		function cipmFetchWithTimeout(url, options = {}) {
+			const timeout = options.timeout || 2500;
+			const run = options.run || null;
+			const controller = new AbortController();
+			const timer = window.setTimeout(() => controller.abort(), timeout);
+			if (run) {
+				run.controllers.add(controller);
+				if (run.stopped) controller.abort();
+			}
+			const fetchOpts = {
+				method: options.method || 'GET',
+				cache: 'no-store',
+				signal: controller.signal
+			};
+			if (options.headers) fetchOpts.headers = options.headers;
+			return fetch(url, fetchOpts).finally(() => {
+				window.clearTimeout(timer);
+				if (run) run.controllers.delete(controller);
+			});
+		}
+
+		async function cipmCheckLocalNetwork(manual = false) {
+			const banner = document.getElementById('cipmNetBanner');
+			const textEl = document.getElementById('cipmNetBannerText');
+			if (!banner || !textEl) return;
+			if (manual) {
+				banner.className = 'cipm-net-banner';
+				textEl.textContent = '⏳ 正在检测当前浏览器网络环境...';
+			}
+			const randHex = () => Math.floor(Math.random() * 255 + 1).toString(16).padStart(2, '0').toUpperCase();
+			const probeUrl = `https://681000${randHex()}.${cipmGetBestHost()}/ip.json?_t=${Date.now()}`;
+			try {
+				const resp = await cipmFetchWithTimeout(probeUrl, { method: 'GET', timeout: 4500 });
+				if (!resp.ok) throw new Error('HTTP ' + resp.status);
+				const data = await resp.json();
+				const country = String(data.country || '').toUpperCase();
+				if (country && country !== 'CN') {
+					banner.className = 'cipm-net-banner is-warn';
+					textEl.textContent = `⚠️ 当前浏览器网络出口疑似经过代理/VPN（检测到出口国家：${country}，机房：${data.colo || '未知'}）。测得的优选 IP 延迟为代理出口延迟，非本地直连延迟；你仍可继续操作。`;
+				} else if (country === 'CN') {
+					banner.className = 'cipm-net-banner is-ok';
+					textEl.textContent = `✅ 当前为 CN 本地直连环境（${data.ip || ''} · ${String(data.cnIspCode || '').toUpperCase() || '直连'}），测速与延迟结果可信。`;
+				} else {
+					banner.className = 'cipm-net-banner is-hidden';
+				}
+			} catch (e) {
+				if (manual) {
+					banner.className = 'cipm-net-banner is-warn';
+					textEl.textContent = '⚠️ 无法访问探测域名，请检查网络连接或稍后重试。';
+				} else {
+					banner.className = 'cipm-net-banner is-hidden';
+				}
+			}
+		}
+
+		async function cipmProbeEntryAddress(entryKind, host, port, timeoutMs, run) {
+			await cipmEnsureLocationsMap();
+			const url = cipmBuildProbeUrl(entryKind, host, port, 'ip.json');
+			let lastError = null;
+			for (let attempt = 0; attempt < 2; attempt += 1) {
+				if (run && run.stopped) throw new Error('已停止');
+				try {
+					const optResp = await cipmFetchWithTimeout(url, { method: 'OPTIONS', timeout: timeoutMs * 2, run });
+					if (optResp.ok) {
+						lastError = null;
+						break;
+					}
+					lastError = new Error(`OPTIONS HTTP ${optResp.status}`);
+				} catch (err) {
+					lastError = err;
+					if (run && run.stopped) throw err;
+				}
+			}
+			if (lastError) throw lastError;
+
+			const started = performance.now();
+			const resp = await cipmFetchWithTimeout(url, { method: 'GET', timeout: timeoutMs, run });
+			if (!resp.ok) throw new Error(`GET HTTP ${resp.status}`);
+			const data = await resp.json();
+			const latency = Math.max(1, Math.round(performance.now() - started));
+			if (latency > timeoutMs) throw new Error(`延迟超阈值 (${latency}ms)`);
+			const colo = String(data.colo || '').toUpperCase();
+			const country = cipmResolveCountryFromColo(colo, data.country);
+			const isOfficial = String(data.country || '').toUpperCase() === 'CN' && String(data.cnIspCode || '').toLowerCase() !== 'other';
+			return {
+				latency,
+				colo,
+				country,
+				probeType: isOfficial ? '官方优选' : '优选反代'
+			};
+		}
+
+		async function cipmResolveDomainDoH(domain, timeoutMs, run) {
+			const cleanDomain = String(domain || '').trim();
+			const tryDoH = async (url, headers = {}) => {
+				const resp = await cipmFetchWithTimeout(url, { method: 'GET', timeout: timeoutMs, run, headers });
+				if (!resp.ok) throw new Error('DoH HTTP ' + resp.status);
+				const data = await resp.json();
+				const answers = Array.isArray(data.Answer) ? data.Answer : [];
+				return answers.map(a => String(a && a.data || '').trim()).filter(Boolean);
+			};
+
+			for (const qType of ['A', 'AAAA']) {
+				const aliUrl = `https://dns.alidns.com/resolve?name=${encodeURIComponent(cleanDomain)}&type=${qType}`;
+				try {
+					const ips = (await tryDoH(aliUrl)).filter(ip => qType === 'A' ? cipmIsValidIpv4(ip) : cipmNormalizeIpv6(ip));
+					if (ips.length) return { family: qType === 'A' ? 'ipv4' : 'ipv6', ips };
+				} catch (e) {
+					if (run && run.stopped) throw e;
+				}
+				const cfUrl = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(cleanDomain)}&type=${qType}`;
+				try {
+					const ips = (await tryDoH(cfUrl, { Accept: 'application/dns-json' })).filter(ip => qType === 'A' ? cipmIsValidIpv4(ip) : cipmNormalizeIpv6(ip));
+					if (ips.length) return { family: qType === 'A' ? 'ipv4' : 'ipv6', ips };
+				} catch (e) {
+					if (run && run.stopped) throw e;
+				}
+			}
+			return { family: null, ips: [] };
+		}
+
+		async function cipmProbeItem(item, timeoutMs, run) {
+			if (!item) return;
+			item.probeStatus = 'probing';
+			item.error = '';
+			cipmRenderRow(item);
+
+			try {
+				if (item.canProbeEntry) {
+					const res = await cipmProbeEntryAddress(item.entryKind, item.host, item.port, timeoutMs, run);
+					item.probeStatus = 'ok';
+					item.latency = res.latency;
+					item.colo = res.colo;
+					item.country = res.country;
+					item.probeType = res.probeType;
+				} else if (item.canProbeDomain) {
+					const resolved = await cipmResolveDomainDoH(item.host, Math.max(timeoutMs, 3500), run);
+					if (!resolved.ips.length) throw new Error('DoH 未解析到 IP');
+					item.resolvedIps = resolved.ips;
+					if (item.isStandardTlsPort) {
+						const firstIp = resolved.family === 'ipv6' ? cipmNormalizeIpv6(resolved.ips[0]) : resolved.ips[0];
+						const res = await cipmProbeEntryAddress(resolved.family, firstIp, item.port, timeoutMs, run);
+						item.probeStatus = 'ok';
+						item.latency = res.latency;
+						item.colo = res.colo;
+						item.country = res.country;
+						item.probeType = `解析 ${resolved.ips.length} IP`;
+					} else {
+						item.probeStatus = 'ok';
+						item.probeType = `解析 ${resolved.ips.length} IP`;
+					}
+				} else if (item.canProbeApi) {
+					const started = performance.now();
+					const resp = await cipmFetchWithTimeout(`/admin/getADDAPI?url=${encodeURIComponent(item.apiUrl)}&port=443&_t=${Date.now()}`, {
+						method: 'GET',
+						timeout: Math.max(timeoutMs, 8000),
+						run
+					});
+					const json = await resp.json();
+					if (!resp.ok || !json.success) throw new Error(json.msg || json.error || '接口异常');
+					item.probeStatus = 'ok';
+					item.latency = Math.max(1, Math.round(performance.now() - started));
+					item.apiResultCount = Array.isArray(json.data) ? json.data.length : 0;
+					item.probeType = `拉取 ${item.apiResultCount} 条`;
+				}
+
+				if (item.type === 'chain' && item.canProbeChain && item._probeChainAlso) {
+					await cipmProbeChainSegment(item, run);
+				}
+			} catch (err) {
+				if (run && run.stopped) {
+					item.probeStatus = 'idle';
+				} else {
+					item.probeStatus = 'failed';
+					item.latency = null;
+					item.error = err && err.name === 'AbortError' ? '连接超时' : (err && err.message ? err.message : '探测失败');
+				}
+			}
+
+			cipmAnalyzeDuplicates(cipmState.items);
+			cipmRenderRow(item);
+		}
+
+		async function cipmProbeChainSegment(item, run) {
+			if (!item || !item.canProbeChain) return;
+			item.chainStatus = 'probing';
+			item.chainError = '';
+			cipmRenderRow(item);
+			try {
+				const url = `/admin/check?${encodeURIComponent(item.chainProto)}=${encodeURIComponent(item.chainTarget)}&_t=${Date.now()}`;
+				const resp = await cipmFetchWithTimeout(url, { method: 'GET', timeout: 10000, run });
+				const data = await resp.json();
+				if (data && data.success) {
+					item.chainStatus = 'ok';
+					item.chainLatency = Number.isFinite(Number(data.responseTime)) ? Number(data.responseTime) : null;
+					item.chainExitIp = data.ip || '';
+					item.chainLoc = data.loc || '';
+				} else {
+					item.chainStatus = 'failed';
+					item.chainError = (data && data.error) || '链式代理不可用';
+				}
+			} catch (err) {
+				item.chainStatus = run && run.stopped ? 'idle' : 'failed';
+				item.chainError = err && err.message ? err.message : '链式检测失败';
+			}
+			cipmRenderRow(item);
+		}
+
+		function cipmAbortRun(run) {
+			if (!run) return;
+			run.stopped = true;
+			for (const c of run.controllers) {
+				try { c.abort(); } catch (e) { }
+			}
+			run.controllers.clear();
+		}
+
+		async function cipmRunWorkerPool(targets, concurrency, timeoutMs, run, label) {
+			let completed = 0;
+			let nextIdx = 0;
+			const total = targets.length;
+			cipmUpdateProgress(0, total, `${label}中 0/${total}...`);
+
+			const worker = async () => {
+				while (!run.stopped) {
+					const idx = nextIdx;
+					nextIdx += 1;
+					if (idx >= total) break;
+					await cipmProbeItem(targets[idx], timeoutMs, run);
+					completed += 1;
+					cipmUpdateProgress(completed, total, run.stopped ? `已停止 (${completed}/${total})` : `${label}中 ${completed}/${total}...`);
+					cipmUpdateStatsAndControls();
+				}
+			};
+
+			const workers = [];
+			const count = Math.min(concurrency, total);
+			for (let i = 0; i < count; i += 1) workers.push(worker());
+			await Promise.all(workers);
+			cipmUpdateProgress(completed, total, run.stopped ? `已手动停止（完成 ${completed}/${total}）` : `检测完成（${completed}/${total}）`);
+		}
+
+		function cipmGetMainProbeTargets() {
+			return cipmState.items.filter(it => !it.removed && it.canProbeEntry);
+		}
+
+		async function cipmToggleMainProbe() {
+			if (cipmState.mainRun) {
+				cipmAbortRun(cipmState.mainRun);
+				return;
+			}
+			const targets = cipmGetMainProbeTargets();
+			if (!targets.length) {
+				showToast('没有可直连检测的优选 IPv4 / IPv6', 'warning');
+				return;
+			}
+			const concurrency = Number(document.getElementById('cipmConcurrency')?.value) || 6;
+			const timeoutMs = Number(document.getElementById('cipmTimeout')?.value) || 2500;
+			const run = { stopped: false, controllers: new Set() };
+			cipmState.mainRun = run;
+			cipmUpdateStatsAndControls();
+			try {
+				await cipmRunWorkerPool(targets, concurrency, timeoutMs, run, '检测优选 IP');
+			} finally {
+				if (cipmState.mainRun === run) cipmState.mainRun = null;
+				cipmRefreshRegionOptions();
+				cipmRenderAll();
+			}
+		}
+
+		async function cipmProbeCurrentCategory() {
+			if (cipmState.auxRun) {
+				cipmAbortRun(cipmState.auxRun);
+				return;
+			}
+			const tab = cipmState.activeTab;
+			let targets = [];
+			if (tab === 'domain') {
+				targets = cipmState.items.filter(it => !it.removed && it.type === 'domain' && it.canProbeDomain);
+			} else if (tab === 'api') {
+				targets = cipmState.items.filter(it => !it.removed && it.type === 'api' && it.canProbeApi);
+			} else if (tab === 'chain') {
+				targets = cipmState.items.filter(it => !it.removed && it.type === 'chain');
+			}
+			if (!targets.length) {
+				showToast('当前分类没有可检测的节点', 'warning');
+				return;
+			}
+			const timeoutMs = Number(document.getElementById('cipmTimeout')?.value) || 2500;
+			const run = { stopped: false, controllers: new Set() };
+			cipmState.auxRun = run;
+			cipmUpdateStatsAndControls();
+			try {
+				if (tab === 'chain') {
+					let done = 0;
+					cipmUpdateProgress(0, targets.length, `检测链式节点 0/${targets.length}...`);
+					let idx = 0;
+					const workers = Array.from({ length: Math.min(2, targets.length) }, async () => {
+						while (!run.stopped) {
+							const i = idx++;
+							if (i >= targets.length) break;
+							const it = targets[i];
+							if (it.canProbeEntry) {
+								await cipmProbeItem(it, timeoutMs, run);
+							}
+							if (!run.stopped && it.canProbeChain) {
+								await cipmProbeChainSegment(it, run);
+							}
+							done += 1;
+							cipmUpdateProgress(done, targets.length, `检测链式节点 ${done}/${targets.length}...`);
+							cipmUpdateStatsAndControls();
+						}
+					});
+					await Promise.all(workers);
+					cipmUpdateProgress(done, targets.length, `链式节点检测完成（${done}/${targets.length}）`);
+				} else {
+					await cipmRunWorkerPool(targets, 2, timeoutMs, run, tab === 'api' ? '验活订阅接口' : '解析抽测域名');
+				}
+			} finally {
+				if (cipmState.auxRun === run) cipmState.auxRun = null;
+				cipmRefreshRegionOptions();
+				cipmRenderAll();
+			}
+		}
+
+		async function cipmRetryFailed() {
+			if (cipmState.mainRun) return;
+			const targets = cipmState.items.filter(it => !it.removed && it.canProbeEntry && it.probeStatus === 'failed');
+			if (!targets.length) {
+				showToast('当前没有失败或超时的优选 IP', 'info');
+				return;
+			}
+			const concurrency = Number(document.getElementById('cipmConcurrency')?.value) || 6;
+			const timeoutMs = Number(document.getElementById('cipmTimeout')?.value) || 2500;
+			const run = { stopped: false, controllers: new Set() };
+			cipmState.mainRun = run;
+			cipmUpdateStatsAndControls();
+			try {
+				await cipmRunWorkerPool(targets, concurrency, timeoutMs, run, '重测失效 IP');
+			} finally {
+				if (cipmState.mainRun === run) cipmState.mainRun = null;
+				cipmRefreshRegionOptions();
+				cipmRenderAll();
+			}
+		}
+
+		async function cipmProbeSingle(id) {
+			const item = cipmState.items.find(it => it.id === id);
+			if (!item) return;
+			const timeoutMs = Number(document.getElementById('cipmTimeout')?.value) || 2500;
+			const run = { stopped: false, controllers: new Set() };
+			if (item.type === 'chain') {
+				if (item.canProbeEntry) await cipmProbeItem(item, timeoutMs, run);
+				if (item.canProbeChain) await cipmProbeChainSegment(item, run);
+			} else {
+				await cipmProbeItem(item, timeoutMs, run);
+			}
+			cipmRefreshRegionOptions();
+			cipmRenderAll();
+		}
+
+		async function cipmRunDownloadSpeed(item, run) {
+			const url = cipmBuildProbeUrl(item.entryKind, item.host, item.port, '__down', { bytes: '20000000' });
+			const maxDuration = 10000;
+			const controller = new AbortController();
+			let timedOut = false;
+			let totalBytes = 0;
+			let started = performance.now();
+			let ticker = null;
+			const timer = window.setTimeout(() => {
+				timedOut = true;
+				controller.abort();
+			}, maxDuration);
+			run.controllers.add(controller);
+			if (run.stopped) controller.abort();
+
+			const calcMbps = () => {
+				const elapsed = Math.max(1, performance.now() - started);
+				return totalBytes > 0 ? (totalBytes * 8) / (elapsed / 1000) / 1000000 : 0;
+			};
+
+			const syncUi = () => {
+				const elapsed = performance.now() - started;
+				item.speedRemaining = Math.max(0, Math.ceil((maxDuration - elapsed) / 1000));
+				item.speedMbps = calcMbps();
+				cipmRenderRow(item);
+			};
+
+			try {
+				item.speedState = 'testing';
+				item.speedRemaining = 10;
+				item.speedMbps = 0;
+				cipmRenderRow(item);
+				ticker = window.setInterval(syncUi, 250);
+				const resp = await fetch(url, { method: 'GET', cache: 'no-store', signal: controller.signal });
+				if (!resp.ok) throw new Error('HTTP ' + resp.status);
+				if (!resp.body || !resp.body.getReader) {
+					const buf = await resp.arrayBuffer();
+					totalBytes = buf.byteLength;
+				} else {
+					const reader = resp.body.getReader();
+					while (true) {
+						if (performance.now() - started >= maxDuration) {
+							timedOut = true;
+							controller.abort();
+							break;
+						}
+						const { done, value } = await reader.read();
+						if (done) break;
+						totalBytes += (value && (value.byteLength || value.length)) || 0;
+						syncUi();
+					}
+				}
+				const finalMbps = calcMbps();
+				item.speedState = 'done';
+				item.speedMbps = finalMbps;
+				item.speedRemaining = 0;
+			} catch (err) {
+				if (timedOut && totalBytes > 0) {
+					item.speedState = 'done';
+					item.speedMbps = calcMbps();
+					item.speedRemaining = 0;
+				} else if (run.stopped) {
+					item.speedState = 'idle';
+					item.speedMbps = null;
+					item.speedRemaining = 0;
+				} else {
+					item.speedState = 'failed';
+					item.speedMbps = null;
+					item.speedRemaining = 0;
+				}
+			} finally {
+				window.clearTimeout(timer);
+				if (ticker) window.clearInterval(ticker);
+				run.controllers.delete(controller);
+				cipmRenderRow(item);
+			}
+		}
+
+		async function cipmSpeedTestSingle(id) {
+			const item = cipmState.items.find(it => it.id === id);
+			if (!item || !item.canProbeEntry) return;
+			if (cipmState.speedRun) {
+				const sameTarget = cipmState.speedTargetId === id;
+				cipmAbortRun(cipmState.speedRun);
+				if (sameTarget) return;
+			}
+			const run = { stopped: false, controllers: new Set() };
+			cipmState.speedRun = run;
+			cipmState.speedTargetId = id;
+			cipmUpdateStatsAndControls();
+			try {
+				await cipmRunDownloadSpeed(item, run);
+			} finally {
+				if (cipmState.speedRun === run) {
+					cipmState.speedRun = null;
+					cipmState.speedTargetId = null;
+				}
+				cipmRenderAll();
+			}
+		}
+
+		async function cipmSpeedTestSelected() {
+			if (cipmState.speedRun) {
+				cipmAbortRun(cipmState.speedRun);
+				return;
+			}
+			const targets = cipmState.items.filter(it => it.selected && !it.removed && it.canProbeEntry);
+			if (!targets.length) {
+				showToast('请先勾选需要测速的优选 IP', 'warning');
+				return;
+			}
+			const run = { stopped: false, controllers: new Set() };
+			cipmState.speedRun = run;
+			cipmUpdateStatsAndControls();
+			try {
+				for (let i = 0; i < targets.length; i += 1) {
+					if (run.stopped) break;
+					cipmState.speedTargetId = targets[i].id;
+					cipmUpdateProgress(i, targets.length, `串行测速 ${i + 1}/${targets.length}: ${targets[i].host}:${targets[i].port}`);
+					await cipmRunDownloadSpeed(targets[i], run);
+				}
+				cipmUpdateProgress(targets.length, targets.length, run.stopped ? '串行测速已停止' : `串行测速完成（${targets.length} 条）`);
+			} finally {
+				if (cipmState.speedRun === run) {
+					cipmState.speedRun = null;
+					cipmState.speedTargetId = null;
+				}
+				cipmRenderAll();
+			}
+		}
+
+		function cipmGetVisibleItems() {
+			const search = String(document.getElementById('cipmSearchInput')?.value || '').trim().toLowerCase();
+			const statusFilter = document.getElementById('cipmStatusFilter')?.value || 'all';
+			const regionFilter = document.getElementById('cipmRegionFilter')?.value || 'all';
+			const sortMode = document.getElementById('cipmSortMode')?.value || 'original';
+			const tab = cipmState.activeTab;
+
+			const filtered = cipmState.items.filter(item => {
+				if (tab !== 'all' && item.type !== tab) return false;
+				if (statusFilter === 'ok' && item.probeStatus !== 'ok') return false;
+				if (statusFilter === 'failed' && item.probeStatus !== 'failed') return false;
+				if (statusFilter === 'idle' && item.probeStatus !== 'idle') return false;
+				if (statusFilter === 'duplicate' && !item.isDuplicate) return false;
+				if (statusFilter === 'skipped' && item.probeStatus !== 'skipped') return false;
+				if (statusFilter === 'removed' && !item.removed) return false;
+				if (regionFilter !== 'all' && cipmEffectiveRegion(item) !== regionFilter) return false;
+				if (search) {
+					const haystack = `${item.rawLine} ${item.host} ${item.port} ${item.colo} ${item.country} ${item.probeType} ${item.error} ${item.chainExitIp} ${item.chainLoc}`.toLowerCase();
+					if (!haystack.includes(search)) return false;
+				}
+				return true;
+			});
+
+			return [...filtered].sort((a, b) => cipmCompareItems(a, b, sortMode));
+		}
+
+		function cipmUpdateProgress(done, total, text) {
+			const fill = document.getElementById('cipmProgressFill');
+			const label = document.getElementById('cipmProgressText');
+			if (fill) {
+				const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+				fill.style.width = `${pct}%`;
+			}
+			if (label && text) label.textContent = text;
+		}
+
+		function cipmRefreshRegionOptions() {
+			const select = document.getElementById('cipmRegionFilter');
+			if (!select) return;
+			const prev = select.value || 'all';
+			const counts = new Map();
+			for (const it of cipmState.items) {
+				const r = cipmEffectiveRegion(it);
+				counts.set(r, (counts.get(r) || 0) + 1);
+			}
+			const keys = [...counts.keys()].sort((a, b) => (a === '未知' ? 1 : b === '未知' ? -1 : a.localeCompare(b)));
+			select.innerHTML = `<option value="all">地区：全部 (${cipmState.items.length})</option>` +
+				keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${counts.get(k)})</option>`).join('');
+			select.value = keys.includes(prev) ? prev : 'all';
+		}
+
+		function cipmRenderTabs() {
+			const container = document.getElementById('cipmCategoryTabs');
+			if (!container) return;
+			const counts = { all: cipmState.items.length, ipv4: 0, ipv6: 0, domain: 0, chain: 0, api: 0, other_proto: 0, invalid: 0 };
+			for (const it of cipmState.items) {
+				if (counts[it.type] !== undefined) counts[it.type] += 1;
+			}
+			const tabs = [
+				['all', '全部'],
+				['ipv4', '优选 IPv4'],
+				['ipv6', '优选 IPv6'],
+				['domain', '优选域名'],
+				['chain', '链式节点'],
+				['api', '订阅接口'],
+				['other_proto', '外部协议'],
+				['invalid', '格式异常']
+			];
+			container.innerHTML = tabs
+				.filter(([key]) => key === 'all' || counts[key] > 0)
+				.map(([key, label]) => `
+					<button type="button" class="cipm-tab ${cipmState.activeTab === key ? 'is-active' : ''}" onclick="cipmSetTab('${key}')">
+						<span>${label}</span>
+						<span class="cipm-tab-count">${counts[key]}</span>
+					</button>
+				`).join('');
+		}
+
+		function cipmFormatRowHtml(item) {
+			const typeMeta = CIPM_TYPE_META[item.type] || CIPM_TYPE_META.invalid;
+			const mainTitle = (item.type === 'api' || item.type === 'other_proto' || item.type === 'invalid')
+				? (item.body || item.trimmed)
+				: (item.entryKind === 'ipv6' ? `[${item.host}]:${item.port}` : `${item.host}:${item.port}`);
+			const dupBadge = item.isDuplicate
+				? `<span class="cipm-badge cipm-badge-dup" title="同地址重复出现 ${item.duplicateGroupSize} 次">${item.isDuplicateWinner ? '重复·保留' : '重复'}</span>`
+				: '';
+
+			let statusHtml = '';
+			if (item.probeStatus === 'probing') {
+				statusHtml = `<span class="cipm-badge cipm-status-probing">检测中...</span>`;
+			} else if (item.probeStatus === 'ok') {
+				const lat = item.latency;
+				const latCls = Number.isFinite(lat) ? (lat <= 150 ? 'cipm-latency-good' : (lat <= 300 ? 'cipm-latency-mid' : 'cipm-latency-bad')) : '';
+				const latText = Number.isFinite(lat) ? `${lat}ms` : '可用';
+				statusHtml = `<span class="cipm-badge cipm-status-ok">可用</span> <span class="${latCls}">${latText}</span>`;
+			} else if (item.probeStatus === 'failed') {
+				statusHtml = `<span class="cipm-badge cipm-status-failed" title="${escapeHtml(item.error || '失败')}">${escapeHtml(item.error || '超时/失败')}</span>`;
+			} else if (item.probeStatus === 'skipped') {
+				statusHtml = `<span class="cipm-badge cipm-status-skipped" title="${escapeHtml(item.skipReason)}">${escapeHtml(item.skipReason || '免测保留')}</span>`;
+			} else {
+				statusHtml = `<span class="cipm-badge cipm-status-idle">未检测</span>`;
+			}
+
+			let subDetails = '';
+			if (item.type === 'chain') {
+				const cBadge = item.chainStatus === 'ok'
+					? `链式可用 ${item.chainLatency || '-'}ms (${item.chainLoc || ''} ${item.chainExitIp || ''})`
+					: (item.chainStatus === 'probing' ? '链式检测中...' : (item.chainStatus === 'failed' ? `链式失败: ${item.chainError}` : `链式 ${item.chainProto}://${item.chainTarget}（未验活）`));
+				subDetails = `<div class="cipm-col-main-sub">${escapeHtml(cBadge)}</div>`;
+			} else if (item.type === 'domain' && item.resolvedIps.length) {
+				subDetails = `<div class="cipm-col-main-sub">DoH 解析: ${escapeHtml(item.resolvedIps.slice(0, 3).join(', '))}${item.resolvedIps.length > 3 ? ` 等${item.resolvedIps.length}个` : ''}</div>`;
+			} else if (item.type === 'api' && item.apiResultCount !== null) {
+				subDetails = `<div class="cipm-col-main-sub">接口返回 ${item.apiResultCount} 条节点</div>`;
+			}
+
+			const regionParts = [];
+			if (item.country) regionParts.push(item.country);
+			if (item.colo) regionParts.push(item.colo);
+			const regionText = regionParts.length ? regionParts.join(' · ') : (item.remarkRegion ? `${item.remarkRegion} (备注)` : '-');
+			const probeTypeSub = item.probeType ? `<div class="cipm-col-main-sub">${escapeHtml(item.probeType)}</div>` : '';
+
+			let speedHtml = `<span style="color:#9ca3af;">-</span>`;
+			if (item.canProbeEntry) {
+				if (item.speedState === 'testing') {
+					const mbps = Number.isFinite(item.speedMbps) ? `${item.speedMbps.toFixed(1)} Mbps` : '...';
+					speedHtml = `<button type="button" class="cipm-btn cipm-btn-xs cipm-btn-danger" onclick="cipmSpeedTestSingle('${item.id}')" title="点击停止测速">${item.speedRemaining}s · ${mbps}</button>`;
+				} else if (item.speedState === 'done' && Number.isFinite(item.speedMbps)) {
+					speedHtml = `<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmSpeedTestSingle('${item.id}')" title="点击重新测速">⚡ ${item.speedMbps.toFixed(2)} Mbps</button>`;
+				} else if (item.speedState === 'failed') {
+					speedHtml = `<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmSpeedTestSingle('${item.id}')" title="测速失败，点击重试">❌ 重试</button>`;
+				} else {
+					speedHtml = `<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmSpeedTestSingle('${item.id}')" title="手动下载测速（约10秒）">⚡ 测速</button>`;
+				}
+			}
+
+			const canSingleProbe = item.canProbeEntry || item.canProbeDomain || item.canProbeApi || item.canProbeChain;
+			const probeBtn = canSingleProbe
+				? `<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmProbeSingle('${item.id}')">${item.probeStatus === 'probing' ? '探测中' : '检测'}</button>`
+				: '';
+			const toggleRemoveBtn = item.removed
+				? `<button type="button" class="cipm-btn cipm-btn-xs cipm-btn-primary" onclick="cipmToggleRemove('${item.id}')">恢复</button>`
+				: `<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmToggleRemove('${item.id}')">移除</button>`;
+
+			return `
+				<div class="cipm-row ${item.removed ? 'is-removed' : ''}" data-cipm-id="${item.id}">
+					<input type="checkbox" class="cipm-checkbox" ${item.selected ? 'checked' : ''} onchange="cipmToggleRowSelect('${item.id}', this.checked)">
+					<div class="cipm-col-main">
+						<div class="cipm-col-main-top">
+							<span class="cipm-col-main-addr">${escapeHtml(mainTitle)}</span>
+							${dupBadge}
+						</div>
+						${item.cleanRemark ? `<div class="cipm-col-main-remark" title="${escapeHtml(item.cleanRemark)}">#${escapeHtml(item.cleanRemark)}</div>` : ''}
+						${subDetails}
+					</div>
+					<div class="cipm-col-type">
+						<span class="cipm-badge cipm-type-${item.type}">${typeMeta.short}</span>
+					</div>
+					<div class="cipm-col-status">${statusHtml}</div>
+					<div class="cipm-col-region">
+						<div>${escapeHtml(regionText)}</div>
+						${probeTypeSub}
+					</div>
+					<div class="cipm-col-speed">${speedHtml}</div>
+					<div class="cipm-col-actions">${probeBtn}${toggleRemoveBtn}</div>
+				</div>
+			`;
+		}
+
+		function cipmRenderRow(item) {
+			const el = document.querySelector(`#cipmListContainer .cipm-row[data-cipm-id="${item.id}"]`);
+			if (!el) return;
+			el.outerHTML = cipmFormatRowHtml(item);
+		}
+
+		function cipmUpdateStatsAndControls() {
+			const pillsEl = document.getElementById('cipmStatsPills');
+			const okItems = cipmState.items.filter(it => it.probeStatus === 'ok' && !it.removed);
+			const failedCount = cipmState.items.filter(it => it.probeStatus === 'failed' && !it.removed).length;
+			const dupCount = cipmState.items.filter(it => it.isDuplicate && !it.isDuplicateWinner && !it.removed).length;
+			const removedCount = cipmState.items.filter(it => it.removed).length;
+			const ipOkLatencies = okItems.filter(it => it.canProbeEntry && Number.isFinite(it.latency)).map(it => it.latency);
+			const avgLatency = ipOkLatencies.length ? Math.round(ipOkLatencies.reduce((s, n) => s + n, 0) / ipOkLatencies.length) : null;
+
+			if (pillsEl) {
+				pillsEl.innerHTML = [
+					`<span class="cipm-stat-pill">总计 ${cipmState.items.length}</span>`,
+					`<span class="cipm-stat-pill is-ok">可用 ${okItems.length}${avgLatency !== null ? ` · 均 ${avgLatency}ms` : ''}</span>`,
+					`<span class="cipm-stat-pill is-bad">失效 ${failedCount}</span>`,
+					`<span class="cipm-stat-pill is-dup">冗余重复 ${dupCount}</span>`,
+					removedCount ? `<span class="cipm-stat-pill">待移除 ${removedCount}</span>` : ''
+				].filter(Boolean).join('');
+			}
+
+			const mainBtn = document.getElementById('cipmStartProbeBtn');
+			if (mainBtn) {
+				mainBtn.textContent = cipmState.mainRun ? '⏹ 停止检测' : '⚡ 开始检测优选 IP';
+				mainBtn.className = cipmState.mainRun ? 'cipm-btn cipm-btn-danger' : 'cipm-btn cipm-btn-primary';
+			}
+
+			const catBtn = document.getElementById('cipmProbeCategoryBtn');
+			if (catBtn) {
+				const showCat = ['domain', 'api', 'chain'].includes(cipmState.activeTab);
+				catBtn.style.display = showCat ? 'inline-flex' : 'none';
+				if (cipmState.auxRun) {
+					catBtn.textContent = '⏹ 停止分类检测';
+					catBtn.className = 'cipm-btn cipm-btn-danger';
+				} else {
+					const labelMap = { domain: '🔍 解析抽测全部域名', api: '🔍 验活全部订阅接口', chain: '🔍 检测全部链式节点' };
+					catBtn.textContent = labelMap[cipmState.activeTab] || '🔍 检测当前分类';
+					catBtn.className = 'cipm-btn cipm-btn-accent';
+				}
+			}
+
+			const retryBtn = document.getElementById('cipmRetryFailedBtn');
+			if (retryBtn) retryBtn.disabled = Boolean(cipmState.mainRun) || failedCount === 0;
+
+			const speedSelCount = cipmState.items.filter(it => it.selected && !it.removed && it.canProbeEntry).length;
+			const speedSelBtn = document.getElementById('cipmSpeedSelectedBtn');
+			if (speedSelBtn) {
+				if (cipmState.speedRun) {
+					speedSelBtn.disabled = false;
+					speedSelBtn.textContent = '⏹ 停止串行测速';
+					speedSelBtn.className = 'cipm-btn cipm-btn-danger';
+				} else {
+					speedSelBtn.disabled = speedSelCount === 0;
+					speedSelBtn.textContent = `🚀 测速所选 (${speedSelCount})`;
+					speedSelBtn.className = 'cipm-btn';
+				}
+			}
+		}
+
+		function cipmRenderList() {
+			const container = document.getElementById('cipmListContainer');
+			if (!container) return;
+			const visible = cipmGetVisibleItems();
+			if (!visible.length) {
+				container.innerHTML = '<div class="cipm-empty">当前筛选条件下没有匹配的节点</div>';
+			} else {
+				container.innerHTML = visible.map(cipmFormatRowHtml).join('');
+			}
+			const selectAll = document.getElementById('cipmSelectAll');
+			if (selectAll) {
+				selectAll.checked = visible.length > 0 && visible.every(it => it.selected);
+			}
+		}
+
+		function cipmRenderSummary() {
+			const el = document.getElementById('cipmWritebackSummary');
+			if (!el) return;
+			const res = cipmBuildWriteback(cipmState.items, {
+				updateLatencyTag: document.getElementById('cipmUpdateLatencyTag')?.checked !== false,
+				applySort: Boolean(document.getElementById('cipmApplySort')?.checked),
+				sortMode: document.getElementById('cipmSortMode')?.value || 'original',
+				nonIpPosition: document.getElementById('cipmNonIpPosition')?.value || 'top'
+			});
+			const b = res.breakdown;
+			const parts = [];
+			if (b.failedRemoved) parts.push(`失效 ${b.failedRemoved}`);
+			if (b.dupRemoved) parts.push(`重复 ${b.dupRemoved}`);
+			if (b.invalidRemoved) parts.push(`异常 ${b.invalidRemoved}`);
+			if (b.otherRemoved) parts.push(`手动/高延迟 ${b.otherRemoved}`);
+			el.textContent = `原始 ${b.total} 条 → 保留 ${b.kept} 条，待移除 ${b.removed} 条${parts.length ? `（${parts.join(' / ')}）` : ''}`;
+		}
+
+		function cipmRenderAll() {
+			cipmRenderTabs();
+			cipmUpdateStatsAndControls();
+			cipmRenderList();
+			cipmRenderSummary();
+		}
+
+		function cipmSetTab(tab) {
+			cipmState.activeTab = tab;
+			cipmRenderAll();
+		}
+
+		function cipmOnFilterChange() {
+			cipmRenderList();
+			cipmRenderSummary();
+		}
+
+		function cipmOnWritebackOptionChange() {
+			const applySort = Boolean(document.getElementById('cipmApplySort')?.checked);
+			const wrap = document.getElementById('cipmNonIpPosWrap');
+			if (wrap) wrap.style.display = applySort ? 'inline-flex' : 'none';
+			cipmRenderSummary();
+		}
+
+		function cipmToggleRowSelect(id, checked) {
+			const item = cipmState.items.find(it => it.id === id);
+			if (!item) return;
+			item.selected = Boolean(checked);
+			const visible = cipmGetVisibleItems();
+			const selectAll = document.getElementById('cipmSelectAll');
+			if (selectAll) selectAll.checked = visible.length > 0 && visible.every(it => it.selected);
+			cipmUpdateStatsAndControls();
+		}
+
+		function cipmToggleSelectAllVisible() {
+			const checked = Boolean(document.getElementById('cipmSelectAll')?.checked);
+			const visible = cipmGetVisibleItems();
+			visible.forEach(it => { it.selected = checked; });
+			cipmRenderList();
+			cipmUpdateStatsAndControls();
+		}
+
+		function cipmToggleRemove(id) {
+			const item = cipmState.items.find(it => it.id === id);
+			if (!item) return;
+			item.removed = !item.removed;
+			cipmRenderRow(item);
+			cipmUpdateStatsAndControls();
+			cipmRenderSummary();
+		}
+
+		function cipmRemoveFailed() {
+			let count = 0;
+			for (const it of cipmState.items) {
+				if (!it.removed && it.probeStatus === 'failed') {
+					it.removed = true;
+					count += 1;
+				}
+			}
+			cipmRenderAll();
+			showToast(count ? `已标记移除 ${count} 条失效/超时节点` : '没有待移除的失效/超时节点', count ? 'success' : 'info');
+		}
+
+		function cipmDedupeItems() {
+			cipmAnalyzeDuplicates(cipmState.items);
+			let count = 0;
+			for (const it of cipmState.items) {
+				if (!it.removed && it.isDuplicate && !it.isDuplicateWinner) {
+					it.removed = true;
+					count += 1;
+				}
+			}
+			cipmRenderAll();
+			showToast(count ? `已标记去重 ${count} 条重复项（优先保留低延迟可用项）` : '未发现可清理的重复项', count ? 'success' : 'info');
+		}
+
+		function cipmRemoveInvalidLines() {
+			let count = 0;
+			for (const it of cipmState.items) {
+				if (!it.removed && it.type === 'invalid') {
+					it.removed = true;
+					count += 1;
+				}
+			}
+			cipmRenderAll();
+			showToast(count ? `已标记移除 ${count} 条格式异常行` : '没有格式异常行', count ? 'success' : 'info');
+		}
+
+		function cipmRemoveSlowItems() {
+			const threshold = Number(document.getElementById('cipmLatencyThreshold')?.value);
+			if (!Number.isFinite(threshold) || threshold <= 0) {
+				showToast('请输入有效的延迟阈值（ms）', 'warning');
+				return;
+			}
+			let count = 0;
+			for (const it of cipmState.items) {
+				if (!it.removed && it.canProbeEntry && it.probeStatus === 'ok' && Number.isFinite(it.latency) && it.latency > threshold) {
+					it.removed = true;
+					count += 1;
+				}
+			}
+			cipmRenderAll();
+			showToast(count ? `已标记移除 ${count} 条延迟 > ${threshold}ms 的节点` : `没有延迟高于 ${threshold}ms 的已测节点`, count ? 'success' : 'info');
+		}
+
+		function cipmRestoreAll() {
+			let count = 0;
+			for (const it of cipmState.items) {
+				if (it.removed) {
+					it.removed = false;
+					count += 1;
+				}
+			}
+			cipmRenderAll();
+			showToast(count ? `已恢复 ${count} 条待移除节点` : '当前没有待移除节点', 'info');
+		}
+
+		function openCustomIPManagerModal() {
+			const textarea = document.getElementById('customIPs');
+			const modal = document.getElementById('customIPManagerModal');
+			if (!textarea || !modal) return;
+
+			cipmState.items = cipmParseText(textarea.value);
+			cipmState.activeTab = 'all';
+			const searchEl = document.getElementById('cipmSearchInput');
+			const statusEl = document.getElementById('cipmStatusFilter');
+			const sortEl = document.getElementById('cipmSortMode');
+			const applySortEl = document.getElementById('cipmApplySort');
+			if (searchEl) searchEl.value = '';
+			if (statusEl) statusEl.value = 'all';
+			if (sortEl) sortEl.value = 'original';
+			if (applySortEl) applySortEl.checked = false;
+			cipmOnWritebackOptionChange();
+
+			cipmRefreshRegionOptions();
+			cipmUpdateProgress(0, cipmGetMainProbeTargets().length, `已加载 ${cipmState.items.length} 条（含 ${cipmGetMainProbeTargets().length} 条可直测优选 IP）`);
+			cipmRenderAll();
+			modal.classList.add('show');
+			cipmCheckLocalNetwork(false);
+		}
+
+		function closeCustomIPManagerModal() {
+			cipmAbortRun(cipmState.mainRun);
+			cipmAbortRun(cipmState.auxRun);
+			cipmAbortRun(cipmState.speedRun);
+			cipmState.mainRun = null;
+			cipmState.auxRun = null;
+			cipmState.speedRun = null;
+			cipmState.speedTargetId = null;
+			const modal = document.getElementById('customIPManagerModal');
+			if (modal) modal.classList.remove('show');
+		}
+
+		function applyCustomIPManagerChanges() {
+			const textarea = document.getElementById('customIPs');
+			if (!textarea) return;
+			const result = cipmBuildWriteback(cipmState.items, {
+				updateLatencyTag: document.getElementById('cipmUpdateLatencyTag')?.checked !== false,
+				applySort: Boolean(document.getElementById('cipmApplySort')?.checked),
+				sortMode: document.getElementById('cipmSortMode')?.value || 'original',
+				nonIpPosition: document.getElementById('cipmNonIpPosition')?.value || 'top'
+			});
+			textarea.value = result.text;
+			refreshLineEditor(textarea);
+			markModified('sub');
+			closeCustomIPManagerModal();
+			showToast(`✅ 已应用到自定义优选（保留 ${result.keptCount} 条，移除 ${result.removedCount} 条），请核对后点击「保存」`, 'success');
 		}
 
 	</script>

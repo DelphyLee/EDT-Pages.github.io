@@ -28705,6 +28705,10 @@
 					<button type="button" class="cipm-btn cipm-btn-xs" onclick="cipmCheckLocalNetwork(true)">重新检测网络</button>
 				</div>
 
+				<div class="cipm-net-banner is-warn is-hidden" id="cipmModeBanner">
+					<span id="cipmModeBannerText"></span>
+				</div>
+
 				<div class="cipm-probe-bar">
 					<div class="cipm-probe-actions">
 						<button type="button" class="cipm-btn cipm-btn-primary" id="cipmStartProbeBtn" onclick="cipmToggleMainProbe()">⚡ 开始检测优选 IP</button>
@@ -28726,6 +28730,9 @@
 								<option value="2500" selected>2500ms</option>
 								<option value="4000">4000ms</option>
 							</select>
+						</label>
+						<label class="cipm-param-label">探测域
+							<input type="text" id="cipmProbeHost" class="cipm-input-sm" style="width: 145px;" value="ns.psb.kdns.fr" placeholder="ns.psb.kdns.fr" title="用于浏览器直测优选 IP 的泛解析探测域名（支持自定义）" onchange="cipmOnProbeHostChange()">
 						</label>
 					</div>
 				</div>
@@ -49033,7 +49040,7 @@
 		function cipmExtractRemarkHints(remark) {
 			const text = String(remark || '').trim();
 			let remarkLatency = null;
-			const latMatch = text.match(/\[\s*(\d+)\s*ms\s*\]/i);
+			const latMatch = text.match(/\[[^\]]*?\b(\d+)\s*ms\b/i);
 			if (latMatch) {
 				const val = Number(latMatch[1]);
 				if (Number.isFinite(val)) remarkLatency = val;
@@ -49325,6 +49332,18 @@
 			return items;
 		}
 
+		function cipmParseCfTrace(text) {
+			const out = {};
+			for (const line of String(text || '').split(/\r?\n/)) {
+				const eq = line.indexOf('=');
+				if (eq <= 0) continue;
+				const key = line.slice(0, eq).trim();
+				const val = line.slice(eq + 1).trim();
+				if (key) out[key] = val;
+			}
+			return out;
+		}
+
 		function cipmRefreshRemarkLatency(rawLine, latencyMs) {
 			const line = String(rawLine ?? '');
 			if (!Number.isFinite(latencyMs)) return line;
@@ -49337,8 +49356,8 @@
 			const chainMatch = comment.match(/\$(socks5|http|https|turn|sstp):\/\//i);
 			const remarkPart = chainMatch ? comment.slice(0, chainMatch.index) : comment;
 			const chainTail = chainMatch ? comment.slice(chainMatch.index) : '';
-			if (!/\[\s*\d+\s*ms\s*\]/i.test(remarkPart)) return line;
-			const updatedRemark = remarkPart.replace(/\[\s*\d+\s*ms\s*\]/i, `[${Math.round(latencyMs)}ms]`);
+			if (!/\[[^\]]*?\b\d+\s*ms\b/i.test(remarkPart)) return line;
+			const updatedRemark = remarkPart.replace(/(\[[^\]]*?)\b\d+\s*ms\b/i, `$1${Math.round(latencyMs)}ms`);
 			return `${prefix}${updatedRemark}${chainTail}`;
 		}
 
@@ -49438,6 +49457,9 @@
 			activeTab: 'all',
 			locationsMap: null,
 			locationsPromise: null,
+			probeMode: null,
+			probeModeHost: '',
+			probeModePromise: null,
 			mainRun: null,
 			speedRun: null,
 			speedTargetId: null,
@@ -49445,11 +49467,46 @@
 		};
 
 		function cipmGetBestHost() {
+			const inputEl = document.getElementById('cipmProbeHost');
+			if (inputEl && inputEl.value && inputEl.value.trim()) {
+				return inputEl.value.trim();
+			}
 			try {
+				const custom = window.localStorage.getItem('cipm:probe-host');
+				if (custom && custom.trim()) return custom.trim();
 				const cached = window.localStorage.getItem('bestcf:active-best-host');
 				if (cached && cached.trim()) return cached.trim();
 			} catch (e) { }
 			return 'ns.psb.kdns.fr';
+		}
+
+		function cipmUpdateModeBanner(mode, host) {
+			const banner = document.getElementById('cipmModeBanner');
+			const textEl = document.getElementById('cipmModeBannerText');
+			if (!banner || !textEl) return;
+			if (mode === 'nocors') {
+				banner.className = 'cipm-net-banner is-warn';
+				textEl.innerHTML = `ℹ️ 当前探测域（<code>${escapeHtml(host)}</code>）返回 CF 1034 / 无 CORS，已自动切换为 <strong>TLS 连通+延迟直测模式</strong>（可准确筛除失效/超时或非 CF 节点并按真实延迟排序；实时机房与下载测速需探测域恢复或更换可用探测域）。`;
+			} else if (mode === 'offline') {
+				banner.className = 'cipm-net-banner is-warn';
+				textEl.innerHTML = `⚠️ 当前探测域（<code>${escapeHtml(host)}</code>）暂时不可达，请检查本地网络或尝试更换上方「探测域」。`;
+			} else {
+				banner.className = 'cipm-net-banner is-hidden';
+				textEl.textContent = '';
+			}
+		}
+
+		function cipmOnProbeHostChange() {
+			const inputEl = document.getElementById('cipmProbeHost');
+			if (!inputEl) return;
+			const val = inputEl.value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '') || 'ns.psb.kdns.fr';
+			inputEl.value = val;
+			try { window.localStorage.setItem('cipm:probe-host', val); } catch (e) { }
+			cipmState.probeMode = null;
+			cipmState.probeModeHost = '';
+			cipmState.probeModePromise = null;
+			cipmUpdateModeBanner(null, val);
+			cipmRenderAll();
 		}
 
 		function cipmBuildProbeUrl(entryKind, host, port, path, params = {}) {
@@ -49506,6 +49563,7 @@
 				cache: 'no-store',
 				signal: controller.signal
 			};
+			if (options.mode) fetchOpts.mode = options.mode;
 			if (options.headers) fetchOpts.headers = options.headers;
 			return fetch(url, fetchOpts).finally(() => {
 				window.clearTimeout(timer);
@@ -49521,35 +49579,122 @@
 				banner.className = 'cipm-net-banner';
 				textEl.textContent = '⏳ 正在检测当前浏览器网络环境...';
 			}
-			const randHex = () => Math.floor(Math.random() * 255 + 1).toString(16).padStart(2, '0').toUpperCase();
-			const probeUrl = `https://681000${randHex()}.${cipmGetBestHost()}/ip.json?_t=${Date.now()}`;
+			const traceUrl = `https://www.cloudflare.com/cdn-cgi/trace?_t=${Date.now()}`;
 			try {
-				const resp = await cipmFetchWithTimeout(probeUrl, { method: 'GET', timeout: 4500 });
+				const resp = await cipmFetchWithTimeout(traceUrl, { method: 'GET', timeout: 5000 });
 				if (!resp.ok) throw new Error('HTTP ' + resp.status);
-				const data = await resp.json();
-				const country = String(data.country || '').toUpperCase();
+				const trace = cipmParseCfTrace(await resp.text());
+				const country = String(trace.loc || '').toUpperCase();
 				if (country && country !== 'CN') {
 					banner.className = 'cipm-net-banner is-warn';
-					textEl.textContent = `⚠️ 当前浏览器网络出口疑似经过代理/VPN（检测到出口国家：${country}，机房：${data.colo || '未知'}）。测得的优选 IP 延迟为代理出口延迟，非本地直连延迟；你仍可继续操作。`;
+					textEl.textContent = `⚠️ 当前浏览器网络出口疑似经过代理/VPN（检测到出口国家：${country}，机房：${trace.colo || '未知'}，IP：${trace.ip || '未知'}）。测得的优选 IP 延迟为代理出口延迟，非本地直连延迟；你仍可继续操作。`;
 				} else if (country === 'CN') {
 					banner.className = 'cipm-net-banner is-ok';
-					textEl.textContent = `✅ 当前为 CN 本地直连环境（${data.ip || ''} · ${String(data.cnIspCode || '').toUpperCase() || '直连'}），测速与延迟结果可信。`;
+					textEl.textContent = `✅ 当前为 CN 本地直连环境（${trace.ip || ''} · 机房 ${trace.colo || '未知'}），测速与延迟结果可信。`;
 				} else {
 					banner.className = 'cipm-net-banner is-hidden';
 				}
 			} catch (e) {
 				if (manual) {
 					banner.className = 'cipm-net-banner is-warn';
-					textEl.textContent = '⚠️ 无法访问探测域名，请检查网络连接或稍后重试。';
+					textEl.textContent = '⚠️ 无法访问 cloudflare.com/cdn-cgi/trace，请检查网络连接或稍后重试。';
 				} else {
 					banner.className = 'cipm-net-banner is-hidden';
 				}
 			}
 		}
 
+		async function cipmDetectProbeMode(timeoutMs, run, sampleUrl) {
+			const host = cipmGetBestHost();
+			if (cipmState.probeMode && cipmState.probeModeHost === host && cipmState.probeMode !== 'offline') {
+				return cipmState.probeMode;
+			}
+			if (cipmState.probeModePromise) return cipmState.probeModePromise;
+
+			cipmState.probeModePromise = (async () => {
+				const probeTimeout = Math.max(timeoutMs || 2500, 3500);
+				// 1) 先试探 CORS 完整模式（/ip.json）
+				const corsTestUrl = `https://68100001.${host}/ip.json?_t=${Date.now()}`;
+				try {
+					const resp = await cipmFetchWithTimeout(corsTestUrl, { method: 'GET', timeout: probeTimeout, run });
+					if (resp.ok) {
+						const data = await resp.json();
+						if (data && (data.ip || data.colo || data.country)) {
+							cipmState.probeMode = 'cors';
+							cipmState.probeModeHost = host;
+							cipmUpdateModeBanner('cors', host);
+							return 'cors';
+						}
+					}
+				} catch (e) {
+					if (run && run.stopped) throw e;
+				}
+
+				// 2) CORS 不可用时，并行试探多个 CF Anycast 节点 + 当前样本在 no-cors 下是否能完成 TLS 握手并响应
+				const candidates = [`https://68100001.${host}/?_t=${Date.now()}`, `https://68180001.${host}/?_t=${Date.now()}`];
+				if (sampleUrl) candidates.push(sampleUrl);
+				try {
+					await Promise.any(candidates.map(u => cipmFetchWithTimeout(u, { method: 'GET', mode: 'no-cors', timeout: probeTimeout, run })));
+					cipmState.probeMode = 'nocors';
+					cipmState.probeModeHost = host;
+					cipmUpdateModeBanner('nocors', host);
+					cipmUpdateStatsAndControls();
+					return 'nocors';
+				} catch (e) {
+					if (run && run.stopped) throw e;
+				}
+
+				cipmState.probeMode = 'offline';
+				cipmState.probeModeHost = host;
+				cipmUpdateModeBanner('offline', host);
+				return 'offline';
+			})();
+
+			try {
+				return await cipmState.probeModePromise;
+			} finally {
+				cipmState.probeModePromise = null;
+			}
+		}
+
 		async function cipmProbeEntryAddress(entryKind, host, port, timeoutMs, run) {
 			await cipmEnsureLocationsMap();
 			const url = cipmBuildProbeUrl(entryKind, host, port, 'ip.json');
+			const mode = await cipmDetectProbeMode(timeoutMs, run, url);
+
+			if (mode === 'offline') {
+				throw new Error('探测域不可达，请检查网络或更换探测域');
+			}
+
+			if (mode === 'nocors') {
+				// 第 1 次 no-cors：预热（完成 DNS -> 指定 IP、TCP 与严格 TLS 证书验证）
+				await cipmFetchWithTimeout(url, {
+					method: 'GET',
+					mode: 'no-cors',
+					timeout: Math.max(Math.round(timeoutMs * 1.5), 3500),
+					run
+				});
+				if (run && run.stopped) throw new Error('已停止');
+
+				// 第 2 次 no-cors：复用连接测量纯 RTT 延迟
+				const started = performance.now();
+				await cipmFetchWithTimeout(url, {
+					method: 'GET',
+					mode: 'no-cors',
+					timeout: timeoutMs,
+					run
+				});
+				const latency = Math.max(1, Math.round(performance.now() - started));
+				if (latency > timeoutMs) throw new Error(`延迟超阈值 (${latency}ms)`);
+				return {
+					latency,
+					colo: '',
+					country: '',
+					probeType: 'TLS直测',
+					mode: 'nocors'
+				};
+			}
+
 			let lastError = null;
 			for (let attempt = 0; attempt < 2; attempt += 1) {
 				if (run && run.stopped) throw new Error('已停止');
@@ -49580,7 +49725,34 @@
 				latency,
 				colo,
 				country,
-				probeType: isOfficial ? '官方优选' : '优选反代'
+				probeType: isOfficial ? '官方优选' : '优选反代',
+				mode: 'cors'
+			};
+		}
+
+		async function cipmProbeDomainDirectTrace(domain, port, timeoutMs, run) {
+			await cipmEnsureLocationsMap();
+			const url = `https://${domain}:${port}/cdn-cgi/trace?_t=${Date.now()}`;
+			const warmResp = await cipmFetchWithTimeout(url, { method: 'GET', timeout: Math.max(timeoutMs, 3500), run });
+			if (!warmResp.ok) throw new Error('HTTP ' + warmResp.status);
+			const warmTrace = cipmParseCfTrace(await warmResp.text());
+			if (!warmTrace.colo) throw new Error('非 CF Trace 响应');
+
+			if (run && run.stopped) throw new Error('已停止');
+			const started = performance.now();
+			const rttResp = await cipmFetchWithTimeout(`https://${domain}:${port}/cdn-cgi/trace?_t=${Date.now()}`, { method: 'GET', timeout: timeoutMs, run });
+			if (!rttResp.ok) throw new Error('HTTP ' + rttResp.status);
+			const rttTrace = cipmParseCfTrace(await rttResp.text());
+			const latency = Math.max(1, Math.round(performance.now() - started));
+			if (latency > timeoutMs) throw new Error(`延迟超阈值 (${latency}ms)`);
+
+			const colo = String(rttTrace.colo || warmTrace.colo || '').toUpperCase();
+			const country = cipmResolveCountryFromColo(colo, rttTrace.loc || warmTrace.loc);
+			return {
+				latency,
+				colo,
+				country,
+				probeType: 'CF 域名直测'
 			};
 		}
 
@@ -49628,20 +49800,37 @@
 					item.country = res.country;
 					item.probeType = res.probeType;
 				} else if (item.canProbeDomain) {
-					const resolved = await cipmResolveDomainDoH(item.host, Math.max(timeoutMs, 3500), run);
-					if (!resolved.ips.length) throw new Error('DoH 未解析到 IP');
-					item.resolvedIps = resolved.ips;
+					let directDone = false;
 					if (item.isStandardTlsPort) {
-						const firstIp = resolved.family === 'ipv6' ? cipmNormalizeIpv6(resolved.ips[0]) : resolved.ips[0];
-						const res = await cipmProbeEntryAddress(resolved.family, firstIp, item.port, timeoutMs, run);
-						item.probeStatus = 'ok';
-						item.latency = res.latency;
-						item.colo = res.colo;
-						item.country = res.country;
-						item.probeType = `解析 ${resolved.ips.length} IP`;
-					} else {
-						item.probeStatus = 'ok';
-						item.probeType = `解析 ${resolved.ips.length} IP`;
+						try {
+							const traceRes = await cipmProbeDomainDirectTrace(item.host, item.port, timeoutMs, run);
+							item.probeStatus = 'ok';
+							item.latency = traceRes.latency;
+							item.colo = traceRes.colo;
+							item.country = traceRes.country;
+							item.probeType = traceRes.probeType;
+							item.resolvedIps = [];
+							directDone = true;
+						} catch (traceErr) {
+							if (run && run.stopped) throw traceErr;
+						}
+					}
+					if (!directDone) {
+						const resolved = await cipmResolveDomainDoH(item.host, Math.max(timeoutMs, 3500), run);
+						if (!resolved.ips.length) throw new Error('域名直测与 DoH 均不可用');
+						item.resolvedIps = resolved.ips;
+						if (item.isStandardTlsPort) {
+							const firstIp = resolved.family === 'ipv6' ? cipmNormalizeIpv6(resolved.ips[0]) : resolved.ips[0];
+							const res = await cipmProbeEntryAddress(resolved.family, firstIp, item.port, timeoutMs, run);
+							item.probeStatus = 'ok';
+							item.latency = res.latency;
+							item.colo = res.colo;
+							item.country = res.country;
+							item.probeType = `解析 ${resolved.ips.length} IP`;
+						} else {
+							item.probeStatus = 'ok';
+							item.probeType = `解析 ${resolved.ips.length} IP`;
+						}
 					}
 				} else if (item.canProbeApi) {
 					const started = performance.now();
@@ -49667,7 +49856,10 @@
 				} else {
 					item.probeStatus = 'failed';
 					item.latency = null;
-					item.error = err && err.name === 'AbortError' ? '连接超时' : (err && err.message ? err.message : '探测失败');
+					const msg = err && err.message ? err.message : '探测失败';
+					item.error = err && err.name === 'AbortError'
+						? '连接超时'
+						: (/failed to fetch/i.test(msg) ? '连接失败/非CF节点' : msg);
 				}
 			}
 
@@ -49932,6 +50124,10 @@
 		}
 
 		async function cipmSpeedTestSingle(id) {
+			if (cipmState.probeMode === 'nocors') {
+				showToast('当前探测域处于 TLS 降级模式(CF 1034)，暂不支持下载测速；更换可用 CORS 探测域后可测速', 'warning');
+				return;
+			}
 			const item = cipmState.items.find(it => it.id === id);
 			if (!item || !item.canProbeEntry) return;
 			if (cipmState.speedRun) {
@@ -49955,6 +50151,10 @@
 		}
 
 		async function cipmSpeedTestSelected() {
+			if (cipmState.probeMode === 'nocors' && !cipmState.speedRun) {
+				showToast('当前探测域处于 TLS 降级模式(CF 1034)，暂不支持下载测速；更换可用 CORS 探测域后可测速', 'warning');
+				return;
+			}
 			if (cipmState.speedRun) {
 				cipmAbortRun(cipmState.speedRun);
 				return;
@@ -50107,7 +50307,9 @@
 
 			let speedHtml = `<span style="color:#9ca3af;">-</span>`;
 			if (item.canProbeEntry) {
-				if (item.speedState === 'testing') {
+				if (cipmState.probeMode === 'nocors') {
+					speedHtml = `<button type="button" class="cipm-btn cipm-btn-xs" disabled title="当前探测域处于 TLS 降级模式(CF 1034)，暂不支持下载测速；更换可用 CORS 探测域后自动启用">暂不可测</button>`;
+				} else if (item.speedState === 'testing') {
 					const mbps = Number.isFinite(item.speedMbps) ? `${item.speedMbps.toFixed(1)} Mbps` : '...';
 					speedHtml = `<button type="button" class="cipm-btn cipm-btn-xs cipm-btn-danger" onclick="cipmSpeedTestSingle('${item.id}')" title="点击停止测速">${item.speedRemaining}s · ${mbps}</button>`;
 				} else if (item.speedState === 'done' && Number.isFinite(item.speedMbps)) {
@@ -50369,6 +50571,21 @@
 			const textarea = document.getElementById('customIPs');
 			const modal = document.getElementById('customIPManagerModal');
 			if (!textarea || !modal) return;
+
+			const probeHostInput = document.getElementById('cipmProbeHost');
+			if (probeHostInput) {
+				let savedHost = '';
+				try {
+					savedHost = window.localStorage.getItem('cipm:probe-host') || window.localStorage.getItem('bestcf:active-best-host') || '';
+				} catch (e) { }
+				probeHostInput.value = savedHost.trim() || 'ns.psb.kdns.fr';
+			}
+			const activeHost = cipmGetBestHost();
+			if (cipmState.probeModeHost === activeHost && (cipmState.probeMode === 'nocors' || cipmState.probeMode === 'offline')) {
+				cipmUpdateModeBanner(cipmState.probeMode, activeHost);
+			} else {
+				cipmUpdateModeBanner(null, activeHost);
+			}
 
 			cipmState.items = cipmParseText(textarea.value);
 			cipmState.activeTab = 'all';
